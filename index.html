@@ -272,7 +272,9 @@
       <p>ร้านเพื่อนแอร์ เซอร์วิส (นราธิวาส)</p>
     </div>
 
-    <form id="jobForm">
+    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+    <form id="jobForm" method="POST" target="hidden_iframe" action="https://script.google.com/macros/s/AKfycbwChNICAV_meJWpoRD9tDsILg4hiUamPtd2zEGYa7lej0taoJJ7k4ceORT0uId790c-Hg/exec">
+      <input type="hidden" name="payload" id="payloadInput" />
       <!-- 1. ข้อมูลส่วนตัวและตำแหน่ง -->
       <div class="section-title">1. ข้อมูลส่วนตัวและตำแหน่งที่สมัคร</div>
       <div class="grid-3">
@@ -927,12 +929,9 @@
           certDocsFiles: certDocsData
         };
 
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
+        document.getElementById("payloadInput").value = JSON.stringify(payload);
+        HTMLFormElement.prototype.submit.call(form);
+        await new Promise((resolve) => setTimeout(resolve, 1200));
 
         const msg = "ขอบคุณที่สนใจสมัครงาน ทางร้านจะติดต่อเรียกสัมภาษณ์งานตามเบอร์โทรของผู้สมัครค่ะ";
         statusBox.className = "status ok";
