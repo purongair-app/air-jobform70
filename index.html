@@ -3,442 +3,616 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ใบสมัครงานช่างแอร์ / ผู้ช่วยช่าง - เพื่อนแอร์ เซอร์วิส (นราธิวาส)</title>
+  <title>ใบสมัครงานตำแหน่งช่าง / ผู้ช่วยช่าง | ร้านเพื่อนแอร์ เซอร์วิส (นราธิวาส)</title>
   <style>
     :root {
-      --primary: #0f5288;
-      --primary-dark: #0a3960;
-      --bg: #eef3f8;
+      --bg: #f3f7fb;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #cbd5e1;
-      --accent: #0284c7;
-      --danger: #dc2626;
-      --success: #15803d;
+      --primary: #0f5298;
+      --primary-hover: #0b3d73;
+      --text: #172536;
+      --muted: #5b6d82;
+      --border: #d5e0ec;
+      --ok-bg: #e7f6ec;
+      --ok-text: #166534;
+      --err-bg: #fdecec;
+      --err-text: #991b1b;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      padding: 20px 14px 48px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", "Tahoma", sans-serif;
+      font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      padding: 24px 14px;
     }
-
-    .wrap {
+    .container {
       max-width: 880px;
       margin: 0 auto;
       background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      box-shadow: 0 10px 28px rgba(15, 40, 70, 0.08);
       overflow: hidden;
-      border: 1px solid #dbe4ee;
+      box-shadow: 0 10px 28px rgba(15, 82, 152, 0.08);
     }
-
-    .hero {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    .header {
+      background: linear-gradient(135deg, #0f5298, #1d78c1);
       color: #fff;
-      padding: 26px 30px;
+      padding: 24px;
     }
-
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
+    .header h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    .header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    form { padding: 24px; display: grid; gap: 16px; }
+    .section-title {
+      font-size: 1.02rem;
       font-weight: 700;
-    }
-
-    .hero p {
-      margin: 0;
-      opacity: 0.94;
-      font-size: 0.98rem;
-    }
-
-    form {
-      padding: 26px 30px 32px;
-    }
-
-    h2 {
-      margin: 26px 0 12px;
-      padding-bottom: 6px;
-      font-size: 1.08rem;
       color: var(--primary);
-      border-bottom: 2px solid #e2e8f0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 6px;
+      margin-top: 8px;
     }
-
-    h2:first-of-type { margin-top: 0; }
-
-    .row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 12px;
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
     }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 12px;
-    }
-
-    .span-full { grid-column: 1 / -1; }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    label {
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-
-    .req { color: var(--danger); }
-
-    input[type="text"],
-    input[type="tel"],
-    input[type="number"],
-    select,
-    textarea {
+    label.field-label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    input, select, textarea {
       width: 100%;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.95rem;
       font-family: inherit;
       background: #fff;
-      color: var(--text);
     }
-
-    input[readonly] {
-      background: #f1f5f9;
-      color: #475569;
+    input[readonly] { background: #f4f7fa; color: var(--primary); font-weight: 600; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 82, 152, 0.22);
+      border-color: var(--primary);
     }
-
-    textarea {
-      min-height: 78px;
-      resize: vertical;
-    }
-
-    .hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .checks {
+    .check-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 14px;
-      padding: 12px 14px;
-      background: #f8fafc;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+      padding: 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
+      background: #fafcff;
     }
-
-    .checks label {
+    .check-item {
       display: flex;
       align-items: center;
       gap: 8px;
+      margin: 0;
       font-weight: 500;
       cursor: pointer;
+      font-size: 0.92rem;
     }
-
-    .upload-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+    .check-item input[type="checkbox"],
+    .check-item input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      flex: 0 0 auto;
+      accent-color: var(--primary);
     }
-
-    .upload-card {
-      background: #f8fafc;
-      border: 1.5px dashed #94a3b8;
-      border-radius: 10px;
+    .dynamic-panel {
+      display: none;
+      gap: 12px;
       padding: 14px;
-    }
-
-    .submit-btn {
-      margin-top: 22px;
-      width: 100%;
-      padding: 14px 20px;
-      border: none;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 1.05rem;
+      background: #f9fbfe;
+    }
+    .dynamic-panel.show { display: grid; }
+    .panel-title { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+    .repeat-list { display: grid; gap: 10px; }
+    .repeat-item, .vehicle-card {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fbfdff;
+      display: grid;
+      gap: 12px;
+    }
+    .vehicle-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e6eef7;
+      padding-bottom: 8px;
+    }
+    .repeat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-weight: 700;
-      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--primary);
+    }
+    .btn-secondary {
+      background: #eaf2fa;
+      color: var(--primary);
+      border: 1px solid #b8cfe8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .btn-remove {
+      background: #fdecec;
+      color: #991b1b;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
       cursor: pointer;
     }
-
-    .submit-btn:hover:not(:disabled) { background: var(--primary-dark); }
-    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    .note-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      color: #334155;
-      font-size: 0.9rem;
+    .upload-card {
+      border: 1.5px dashed #b9cde3;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fafcff;
+      display: grid;
+      gap: 8px;
+      align-content: start;
     }
-
-    .status-bar {
-      margin-top: 14px;
-      padding: 12px 14px;
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #eef5fc;
+      color: var(--primary);
+      border: 1px solid #bdd4ec;
       border-radius: 8px;
-      display: none;
+      padding: 8px 12px;
+      font-size: 0.88rem;
       font-weight: 600;
-      font-size: 0.95rem;
+      cursor: pointer;
+      width: fit-content;
     }
-
-    .status-bar.show { display: block; }
-    .status-bar.loading { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
-    .status-bar.success { background: #dcfce7; color: var(--success); border: 1px solid #86efac; }
-    .status-bar.error   { background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; }
-
+    .upload-btn:hover { background: #dfeefb; }
+    .file-meta {
+      font-size: 0.83rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .file-input-hidden { display: none; }
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-submit:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+    .status {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+    .status.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .status.err { display: block; background: var(--err-bg); color: var(--err-text); }
     .modal-backdrop {
+      display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
+      background: rgba(15, 35, 58, 0.55);
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 999;
+      z-index: 9999;
     }
-
     .modal-backdrop.show { display: flex; }
-
-    .modal-card {
+    .modal-box {
       background: #fff;
-      border-radius: 14px;
+      border-radius: 16px;
       max-width: 420px;
       width: 100%;
-      padding: 28px 24px;
+      padding: 28px 24px 22px;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      display: grid;
+      gap: 14px;
     }
-
     .modal-icon {
       width: 56px;
       height: 56px;
-      margin: 0 auto 12px;
-      border-radius: 999px;
-      background: #dcfce7;
-      color: var(--success);
+      border-radius: 50%;
+      background: #e7f6ec;
+      color: #166534;
+      font-size: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.8rem;
-      font-weight: 700;
+      margin: 0 auto;
     }
-
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+    .modal-message {
+      font-size: 0.96rem;
+      color: var(--text);
+      line-height: 1.55;
+      margin: 0;
+    }
     .modal-btn {
-      margin-top: 18px;
-      padding: 10px 26px;
-      border: none;
-      border-radius: 8px;
       background: var(--primary);
       color: #fff;
-      font-size: 0.98rem;
-      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
       cursor: pointer;
+      margin: 4px auto 0;
     }
-
-    @media (max-width: 720px) {
-      .row, .row-2, .checks, .upload-grid { grid-template-columns: 1fr; }
-      form, .hero { padding: 18px; }
-    }
+    .modal-btn:hover { background: var(--primary-hover); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hero">
+  <div class="container">
+    <div class="header">
       <h1>ใบสมัครงานตำแหน่งช่าง / ผู้ช่วยช่าง</h1>
       <p>ร้านเพื่อนแอร์ เซอร์วิส (นราธิวาส)</p>
     </div>
 
-    <form id="jobForm" novalidate>
-      <h2>1. ข้อมูลส่วนตัวและตำแหน่งที่สมัคร</h2>
-      <div class="row">
-        <div class="field">
-          <label for="position">ตำแหน่งที่สมัคร <span class="req">*</span></label>
-          <select id="position" name="position" required>
+    <form id="jobForm">
+      <!-- 1. ข้อมูลส่วนตัวและตำแหน่ง -->
+      <div class="section-title">1. ข้อมูลส่วนตัวและตำแหน่งที่สมัคร</div>
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="position">ตำแหน่งที่สมัคร *</label>
+          <select id="position" required>
             <option value="">-- เลือกตำแหน่ง --</option>
-            <option value="ช่างแอร์บ้าน (มีประสบการณ์)">ช่างแอร์บ้าน (มีประสบการณ์)</option>
+            <option value="ช่างแอร์ประจำ">ช่างแอร์ประจำ</option>
             <option value="ผู้ช่วยช่างแอร์">ผู้ช่วยช่างแอร์</option>
-            <option value="ช่างฝึกหัด / ยินดีเรียนรู้">ช่างฝึกหัด / ยินดีเรียนรู้</option>
           </select>
         </div>
-        <div class="field">
-          <label for="fullName">ชื่อ-นามสกุล <span class="req">*</span></label>
-          <input type="text" id="fullName" name="fullName" required />
+        <div>
+          <label class="field-label" for="fullName">ชื่อ-นามสกุล *</label>
+          <input id="fullName" required />
         </div>
-        <div class="field">
-          <label for="nickname">ชื่อเล่น</label>
-          <input type="text" id="nickname" name="nickname" />
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="field">
-          <label for="birthDate">วัน/เดือน/ปีเกิด (พ.ศ.) <span class="req">*</span></label>
-          <input type="text" id="birthDate" name="birthDate" placeholder="วว/ดด/พศ เช่น 05/01/2570" required />
-        </div>
-        <div class="field">
-          <label for="age">อายุ</label>
-          <input type="text" id="age" name="age" readonly />
-        </div>
-        <div class="field">
-          <label for="idCard">เลขบัตรประชาชน <span class="req">*</span></label>
-          <input type="text" id="idCard" name="idCard" maxlength="17" required />
+        <div>
+          <label class="field-label" for="nickname">ชื่อเล่น</label>
+          <input id="nickname" />
         </div>
       </div>
 
-      <div class="row">
-        <div class="field">
-          <label for="phone">เบอร์โทรศัพท์ <span class="req">*</span></label>
-          <input type="tel" id="phone" name="phone" required />
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="dobThai">วัน/เดือน/ปีเกิด (พ.ศ.) *</label>
+          <input id="dobThai" placeholder="วว/ดด/พศ เช่น 15/05/2538" maxlength="10" required />
+          <div class="hint">กรอกเป็น พ.ศ. คำนวณอายุให้อัตโนมัติ</div>
         </div>
-        <div class="field">
-          <label for="lineId">Line ID</label>
-          <input type="text" id="lineId" name="lineId" />
+        <div>
+          <label class="field-label" for="ageText">อายุปัจจุบัน</label>
+          <input id="ageText" readonly placeholder="คำนวณอัตโนมัติ" />
         </div>
-        <div class="field">
-          <label for="startDate">วันที่พร้อมเริ่มงาน</label>
-          <input type="text" id="startDate" name="startDate" placeholder="วว/ดด/พศ เช่น 05/01/2570" />
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div class="field span-full">
-          <label for="address">ที่อยู่ปัจจุบัน <span class="req">*</span></label>
-          <textarea id="address" name="address" required></textarea>
+        <div>
+          <label class="field-label" for="citizenId">เลขบัตรประชาชน (13 หลัก) *</label>
+          <input id="citizenId" placeholder="1-2345-67890-12-3" maxlength="17" required />
         </div>
       </div>
 
-      <h2>2. ประสบการณ์และทักษะงานแอร์</h2>
-      <div class="row-2">
-        <div class="field">
-          <label for="experience">ประสบการณ์ทำงานด้านแอร์บ้าน (ปี)</label>
-          <input type="number" id="experience" name="experience" min="0" step="0.5" />
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="phone">เบอร์โทรศัพท์ (10 หลัก) *</label>
+          <input id="phone" type="tel" placeholder="081-234-5678" maxlength="12" required />
         </div>
-        <div class="field">
-          <label for="expectedSalary">เงินเดือน/ค่าจ้างที่คาดหวัง</label>
-          <input type="text" id="expectedSalary" name="expectedSalary" placeholder="เช่น 15,000 บาท/เดือน หรือ 500/วัน" />
-        </div>
-      </div>
-
-      <div class="field" style="margin-bottom:12px;">
-        <label>ทักษะงานแอร์ที่ทำได้</label>
-        <div class="checks">
-          <label><input type="checkbox" name="skills" value="ล้างแอร์" /> ล้างแอร์</label>
-          <label><input type="checkbox" name="skills" value="ติดตั้งแอร์" /> ติดตั้งแอร์</label>
-          <label><input type="checkbox" name="skills" value="ตรวจเช็ก/ซ่อมแอร์" /> ตรวจเช็ก/ซ่อมแอร์</label>
-          <label><input type="checkbox" name="skills" value="เติมน้ำยา/เชื่อมท่อ" /> เติมน้ำยา/เชื่อมท่อ</label>
+        <div>
+          <label class="field-label" for="lineId">Line ID</label>
+          <input id="lineId" />
         </div>
       </div>
 
-      <h2>3. ใบขับขี่ ยานพาหนะ และเครื่องมือ</h2>
-      <div class="row">
-        <div class="field">
-          <label for="driverLicense">ใบขับขี่</label>
-          <select id="driverLicense" name="driverLicense">
-            <option value="ไม่มี">ไม่มี</option>
-            <option value="รถจักรยานยนต์">รถจักรยานยนต์</option>
-            <option value="รถยนต์">รถยนต์</option>
-            <option value="ทั้งรถยนต์และจักรยานยนต์">ทั้งรถยนต์และจักรยานยนต์</option>
-          </select>
+      <div>
+        <label class="field-label" for="address">ที่อยู่ปัจจุบัน *</label>
+        <textarea id="address" rows="2" required></textarea>
+      </div>
+
+      <!-- 2. ทักษะงาน -->
+      <div class="section-title">2. ทักษะงานและตัวเลือกตามงานที่เลือก</div>
+      <div>
+        <label class="field-label">เลือกทักษะงานหลัก (ระบบจะเปิดตัวเลือกเฉพาะงานที่เลือก)</label>
+        <div class="check-grid" id="coreSkills">
+          <label class="check-item"><input type="checkbox" value="งานแอร์" data-panel="panelAir" /> งานแอร์</label>
+          <label class="check-item"><input type="checkbox" value="งานระบบไฟ" data-panel="panelElectric" /> งานระบบไฟ</label>
+          <label class="check-item"><input type="checkbox" value="งานระบบเน็ตเวิร์ก" data-panel="panelNetwork" /> งานระบบเน็ตเวิร์ก</label>
+          <label class="check-item"><input type="checkbox" value="งานระบบกล้องวงจรปิด" data-panel="panelCctv" /> งานระบบกล้องวงจรปิด</label>
         </div>
-        <div class="field">
-          <label for="vehicle">มียานพาหนะส่วนตัวหรือไม่</label>
-          <select id="vehicle" name="vehicle">
-            <option value="ไม่มี">ไม่มี</option>
-            <option value="มีรถจักรยานยนต์">มีรถจักรยานยนต์</option>
-            <option value="มีรถยนต์/กระบะ">มีรถยนต์/กระบะ</option>
-          </select>
+      </div>
+
+      <div id="panelAir" class="dynamic-panel">
+        <div class="panel-title">ตัวเลือกงานแอร์</div>
+        <div class="check-grid" id="airSkills">
+          <label class="check-item"><input type="checkbox" value="ล้างแอร์" /> ล้างแอร์</label>
+          <label class="check-item"><input type="checkbox" value="ติดตั้งใหม่" /> ติดตั้งใหม่</label>
+          <label class="check-item"><input type="checkbox" value="ซ่อม/ตรวจเช็ก" /> ซ่อม/ตรวจเช็ก</label>
+          <label class="check-item"><input type="checkbox" value="เติมน้ำยา" /> เติมน้ำยา</label>
+          <label class="check-item"><input type="checkbox" value="ย้ายแอร์" /> ย้ายแอร์</label>
+          <label class="check-item"><input type="checkbox" value="เดินท่อ/ระบบไฟแอร์" /> เดินท่อ/ระบบไฟแอร์</label>
+          <label class="check-item"><input type="checkbox" value="งาน Inverter / VRF" /> งาน Inverter / VRF</label>
         </div>
-        <div class="field">
-          <label for="tools">มีเครื่องมือช่างส่วนตัวหรือไม่</label>
-          <select id="tools" name="tools">
-            <option value="ไม่มี">ไม่มี</option>
+      </div>
+
+      <div id="panelElectric" class="dynamic-panel">
+        <div class="panel-title">ตัวเลือกงานระบบไฟ</div>
+        <div class="check-grid" id="electricSkills">
+          <label class="check-item"><input type="checkbox" value="เดินสายไฟบ้าน" /> เดินสายไฟบ้าน</label>
+          <label class="check-item"><input type="checkbox" value="ติดตั้งตู้คอนซูมเมอร์/เบรกเกอร์" /> ติดตั้งตู้คอนซูมเมอร์/เบรกเกอร์</label>
+          <label class="check-item"><input type="checkbox" value="ทำระบบกราวด์" /> ทำระบบกราวด์</label>
+          <label class="check-item"><input type="checkbox" value="ติดตั้งโคมไฟ/ปลั๊ก/สวิตช์" /> ติดตั้งโคมไฟ/ปลั๊ก/สวิตช์</label>
+          <label class="check-item"><input type="checkbox" value="งานระบบไฟ 3 เฟส" /> งานระบบไฟ 3 เฟส</label>
+          <label class="check-item"><input type="checkbox" value="ตรวจเช็ก/ซ่อมไฟรั่วไฟตก" /> ตรวจเช็ก/ซ่อมไฟรั่วไฟตก</label>
+        </div>
+      </div>
+
+      <div id="panelNetwork" class="dynamic-panel">
+        <div class="panel-title">ตัวเลือกงานระบบเน็ตเวิร์ก</div>
+        <div class="check-grid" id="networkSkills">
+          <label class="check-item"><input type="checkbox" value="เดินสาย LAN / ร้อยท่อ" /> เดินสาย LAN / ร้อยท่อ</label>
+          <label class="check-item"><input type="checkbox" value="เข้าหัว RJ45 / เทสต์สาย" /> เข้าหัว RJ45 / เทสต์สาย</label>
+          <label class="check-item"><input type="checkbox" value="เดินสาย Fiber Optic" /> เดินสาย Fiber Optic</label>
+          <label class="check-item"><input type="checkbox" value="ตั้งค่า Router / Access Point" /> ตั้งค่า Router / Access Point</label>
+          <label class="check-item"><input type="checkbox" value="ตั้งค่า Switch / VLAN / Mesh" /> ตั้งค่า Switch / VLAN / Mesh</label>
+        </div>
+      </div>
+
+      <div id="panelCctv" class="dynamic-panel">
+        <div class="panel-title">ตัวเลือกงานระบบกล้องวงจรปิด</div>
+        <div class="check-grid" id="cctvSkills">
+          <label class="check-item"><input type="checkbox" value="ติดตั้งกล้อง IP Camera" /> ติดตั้งกล้อง IP Camera</label>
+          <label class="check-item"><input type="checkbox" value="ติดตั้งกล้อง Analog / HD" /> ติดตั้งกล้อง Analog / HD</label>
+          <label class="check-item"><input type="checkbox" value="เดินสายสัญญาณ/สายไฟกล้อง" /> เดินสายสัญญาณ/สายไฟกล้อง</label>
+          <label class="check-item"><input type="checkbox" value="ตั้งค่า NVR / DVR / บันทึกภาพ" /> ตั้งค่า NVR / DVR / บันทึกภาพ</label>
+          <label class="check-item"><input type="checkbox" value="ตั้งค่าดูออนไลน์ผ่านมือถือ" /> ตั้งค่าดูออนไลน์ผ่านมือถือ</label>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="experience">ประสบการณ์รวม (ปี)</label>
+          <input id="experience" type="number" min="0" step="0.5" placeholder="เช่น 3" />
+        </div>
+        <div>
+          <label class="field-label" for="tools">เครื่องมือช่างส่วนตัว</label>
+          <select id="tools">
+            <option value="มีครบ">มีครบ</option>
             <option value="มีบางส่วน">มีบางส่วน</option>
-            <option value="มีครบชุด">มีครบชุด</option>
+            <option value="ไม่มี">ไม่มี</option>
           </select>
         </div>
       </div>
 
-      <h2>4. ประวัติการทำงานล่าสุด</h2>
-      <div class="field">
-        <label for="workHistory">ประวัติการทำงานล่าสุด / ร้านที่เคยทำ</label>
-        <textarea id="workHistory" name="workHistory"></textarea>
-      </div>
-
-      <h2>5. ข้อมูลอ้างอิงและผู้ติดต่อฉุกเฉิน</h2>
-      <div class="row-2">
-        <div class="field">
-          <label for="emergencyName">ผู้ติดต่อฉุกเฉิน</label>
-          <input type="text" id="emergencyName" name="emergencyName" />
+      <!-- 3. การศึกษา -->
+      <div class="section-title">3. ข้อมูลการศึกษา</div>
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="educationLevel">วุฒิการศึกษาสูงสุด</label>
+          <select id="educationLevel">
+            <option value="">-- เลือกวุฒิ --</option>
+            <option value="ประถมศึกษา">ประถมศึกษา</option>
+            <option value="มัธยมศึกษาตอนต้น">มัธยมศึกษาตอนต้น</option>
+            <option value="มัธยมศึกษาตอนปลาย / ปวช.">มัธยมศึกษาตอนปลาย / ปวช.</option>
+            <option value="ปวส.">ปวส.</option>
+            <option value="ปริญญาตรีขึ้นไป">ปริญญาตรีขึ้นไป</option>
+          </select>
         </div>
-        <div class="field">
-          <label for="emergencyPhone">เบอร์โทรผู้ติดต่อฉุกเฉิน</label>
-          <input type="tel" id="emergencyPhone" name="emergencyPhone" />
+        <div>
+          <label class="field-label" for="schoolName">สถานศึกษา</label>
+          <input id="schoolName" placeholder="เช่น วิทยาลัยเทคนิค..." />
+        </div>
+        <div>
+          <label class="field-label" for="major">สาขาวิชา / ปีที่จบ</label>
+          <input id="major" placeholder="เช่น ช่างไฟฟ้ากำลัง / 2562" />
         </div>
       </div>
 
-      <h2>6. ความพร้อมด้านพื้นที่ทำงาน</h2>
-      <div class="field">
-        <label for="areaReady">พื้นที่ที่สะดวกไปทำงานในนราธิวาสและใกล้เคียง</label>
-        <input type="text" id="areaReady" name="areaReady" />
-      </div>
-
-      <h2>7. เงื่อนไขการทดลองงาน</h2>
-      <div class="field">
-        <label for="probationNote">ความเห็นต่อเงื่อนไขการทดลองงาน</label>
-        <input type="text" id="probationNote" name="probationNote" />
-      </div>
-
-      <h2>8. หมายเหตุเพิ่มเติม</h2>
-      <div class="field">
-        <label for="notes">หมายเหตุเพิ่มเติม</label>
-        <textarea id="notes" name="notes"></textarea>
-      </div>
-
-      <h2>9. แนบเอกสารประกอบ</h2>
-      <div class="upload-grid">
-        <div class="upload-card">
-          <label for="idCardFile">บัตรประชาชน <span class="req">*</span></label>
-          <input type="file" id="idCardFile" accept="image/*,.pdf" required />
+      <!-- 4. ใบรับรอง -->
+      <div class="section-title">4. ข้อมูลใบรับรอง / ใบเซอร์ผ่านงาน / ใบรับรองจากหน่วยงานรัฐ</div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">ประเภทเอกสารรับรองที่มี</label>
+          <div class="check-grid" id="certTypes">
+            <label class="check-item"><input type="checkbox" value="ใบรับรองช่างจากหน่วยงานรัฐ" /> ใบรับรองจากหน่วยงานรัฐ</label>
+            <label class="check-item"><input type="checkbox" value="ใบเซอร์ผ่านงาน" /> ใบเซอร์ผ่านงาน</label>
+            <label class="check-item"><input type="checkbox" value="ใบผ่านการอบรมเฉพาะทาง" /> ใบผ่านการอบรม</label>
+            <label class="check-item"><input type="checkbox" value="ไม่มี" /> ไม่มี</label>
+          </div>
         </div>
         <div class="upload-card">
-          <label for="extraFile">เอกสารเพิ่มเติม (ถ้ามี)</label>
-          <input type="file" id="extraFile" accept="image/*,.pdf" />
+          <label class="field-label" style="margin:0;">แนบรูปเอกสารรับรอง / ใบเซอร์ (ถ้ามี)</label>
+          <label class="upload-btn" for="certDocsFile">เลือกรูปเอกสาร</label>
+          <input id="certDocsFile" class="file-input-hidden" type="file" accept="image/*,.pdf" multiple />
+          <div id="certDocsName" class="file-meta">ยังไม่ได้เลือกไฟล์ (รองรับหลายไฟล์)</div>
         </div>
       </div>
-      <div class="hint" style="margin-top:8px;">แนะนำขนาดไฟล์ละไม่เกิน 3 MB</div>
-
-      <button type="submit" class="submit-btn" id="submitBtn">ส่งใบสมัครงาน</button>
-
-      <div id="statusBar" class="status-bar" role="alert"></div>
-      <div class="note-box">
-        ขอบคุณที่สนใจสมัครงาน ทางร้านจะติดต่อเรียกสัมภาษณ์งานตามเบอร์โทรของผู้สมัครค่ะ
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="govCert">รายละเอียดใบรับรองจากหน่วยงานรัฐ</label>
+          <input id="govCert" placeholder="ระบุชื่อใบรับรอง / เลขที่ / ปีที่ออก" />
+        </div>
+        <div>
+          <label class="field-label" for="workCerts">รายละเอียดใบเซอร์ / การอบรม</label>
+          <input id="workCerts" placeholder="เช่น อบรมแอร์ Inverter, มาตรฐานความปลอดภัยไฟฟ้า" />
+        </div>
       </div>
+
+      <!-- 5. ประวัติการทำงาน -->
+      <div class="section-title">5. ประสบการณ์สถานที่ทำงานก่อนหน้า</div>
+      <div id="workHistoryList" class="repeat-list"></div>
+      <button type="button" class="btn-secondary" id="addWorkBtn">+ เพิ่มประวัติสถานที่ทำงาน</button>
+
+      <!-- 6. ครอบครัว -->
+      <div class="section-title">6. สถานะครอบครัวและข้อมูลบุตร</div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="maritalStatus">สถานะครอบครัว *</label>
+          <select id="maritalStatus" required>
+            <option value="โสด">โสด</option>
+            <option value="สมรส">สมรส</option>
+            <option value="หย่าร้าง">หย่าร้าง</option>
+            <option value="หม้าย">หม้าย</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="childrenCount">จำนวนบุตร (คน)</label>
+          <input id="childrenCount" type="number" min="0" max="10" value="0" />
+        </div>
+      </div>
+
+      <div id="spouseBox" class="dynamic-panel">
+        <div class="panel-title">ข้อมูลคู่สมรส</div>
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="spouseName">ชื่อคู่สมรส</label>
+            <input id="spouseName" placeholder="ชื่อ-นามสกุล" />
+          </div>
+          <div>
+            <label class="field-label" for="spousePhone">เบอร์โทรคู่สมรส</label>
+            <input id="spousePhone" type="tel" maxlength="12" placeholder="08x-xxx-xxxx" />
+          </div>
+          <div>
+            <label class="field-label" for="spouseWork">ที่ทำงาน / อาชีพคู่สมรส</label>
+            <input id="spouseWork" placeholder="เช่น ค้าขาย / บริษัท..." />
+          </div>
+        </div>
+      </div>
+
+      <div id="childrenList" class="repeat-list"></div>
+
+      <!-- 7. การขับขี่และยานพาหนะ -->
+      <div class="section-title">7. การขับขี่และยานพาหนะ (แยกหมวดรถยนต์ / รถจักรยานยนต์)</div>
+      <div class="grid-2">
+        <div class="vehicle-card">
+          <div class="vehicle-head">
+            <span class="panel-title">รถยนต์</span>
+            <label class="check-item"><input type="checkbox" id="canDriveCar" /> ขับรถยนต์ได้</label>
+          </div>
+          <div>
+            <label class="field-label" for="carGear">ระบบเกียร์ที่ขับได้</label>
+            <select id="carGear">
+              <option value="ขับไม่ได้">ขับไม่ได้</option>
+              <option value="เกียร์ออโต้ (AT)">เกียร์ออโต้ (AT)</option>
+              <option value="เกียร์ธรรมดา (MT)">เกียร์ธรรมดา (MT)</option>
+              <option value="ได้ทั้งออโต้และธรรมดา">ได้ทั้งออโต้และธรรมดา</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="carLicense">ใบขับขี่รถยนต์</label>
+            <select id="carLicense">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="hasCar">มีรถยนต์ส่วนตัวหรือไม่</label>
+            <select id="hasCar">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="vehicle-card">
+          <div class="vehicle-head">
+            <span class="panel-title">รถจักรยานยนต์</span>
+            <label class="check-item"><input type="checkbox" id="canDriveMoto" /> ขับรถจักรยานยนต์ได้</label>
+          </div>
+          <div>
+            <label class="field-label" for="motoGear">ระบบเกียร์ที่ขับได้</label>
+            <select id="motoGear">
+              <option value="ขับไม่ได้">ขับไม่ได้</option>
+              <option value="เกียร์ออโต้ (AT)">เกียร์ออโต้ (AT)</option>
+              <option value="เกียร์ธรรมดา / มีคลัตช์ (MT)">เกียร์ธรรมดา / มีคลัตช์ (MT)</option>
+              <option value="ได้ทั้งออโต้และธรรมดา">ได้ทั้งออโต้และธรรมดา</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="motoLicense">ใบขับขี่รถจักรยานยนต์</label>
+            <select id="motoLicense">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="hasMoto">มีรถจักรยานยนต์ส่วนตัวหรือไม่</label>
+            <select id="hasMoto">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. ค่าจ้าง การเริ่มงาน หมายเหตุ -->
+      <div class="section-title">8. ค่าจ้าง การเริ่มงาน และหมายเหตุ</div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="salary">เงินเดือน/ค่าจ้างที่คาดหวัง</label>
+          <input id="salary" placeholder="เช่น 15,000 บาท/เดือน หรือ 500/วัน" />
+        </div>
+        <div>
+          <label class="field-label" for="startDateThai">วันที่พร้อมเริ่มงาน (พ.ศ.)</label>
+          <input id="startDateThai" placeholder="วว/ดด/พศ เช่น 05/01/2570" maxlength="10" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="note">หมายเหตุเพิ่มเติม</label>
+        <textarea id="note" rows="2"></textarea>
+      </div>
+
+      <!-- 9. แนบเอกสารประกอบ -->
+      <div class="section-title">9. แนบเอกสารประกอบ</div>
+      <div class="grid-3">
+        <div class="upload-card">
+          <label class="field-label" style="margin:0;">บัตรประชาชน *</label>
+          <label class="upload-btn" for="idCardFile">เลือกไฟล์</label>
+          <input id="idCardFile" class="file-input-hidden" type="file" accept="image/*,.pdf" required />
+          <div id="idCardName" class="file-meta">ไม่ได้เลือกไฟล์ใด</div>
+        </div>
+        <div class="upload-card">
+          <label class="field-label" style="margin:0;">รูปถ่ายผู้สมัคร *</label>
+          <label class="upload-btn" for="photoFile">เลือกไฟล์</label>
+          <input id="photoFile" class="file-input-hidden" type="file" accept="image/*" required />
+          <div id="photoName" class="file-meta">ไม่ได้เลือกไฟล์ใด</div>
+        </div>
+        <div class="upload-card">
+          <label class="field-label" style="margin:0;">เอกสารเพิ่มเติม (ถ้ามี)</label>
+          <label class="upload-btn" for="extraDocFile">เลือกไฟล์</label>
+          <input id="extraDocFile" class="file-input-hidden" type="file" accept="image/*,.pdf" />
+          <div id="extraDocName" class="file-meta">ไม่ได้เลือกไฟล์ใด</div>
+        </div>
+      </div>
+      <div class="hint">แนะนำขนาดไฟล์ละไม่เกิน 3 MB</div>
+
+      <button id="submitBtn" class="btn-submit" type="submit">ส่งใบสมัครงาน</button>
+      <div id="statusBox" class="status" role="status"></div>
     </form>
   </div>
 
-  <div id="successModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card">
+  <div id="successModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
       <div class="modal-icon">✓</div>
-      <h3 style="margin:0 0 8px;color:#0f5288;">ส่งใบสมัครเรียบร้อยแล้ว</h3>
-      <p style="margin:0;color:#475569;font-size:0.95rem;">
-        ขอบคุณที่สนใจสมัครงาน ทางร้านจะติดต่อเรียกสัมภาษณ์งานตามเบอร์โทรของผู้สมัครค่ะ
-      </p>
-      <button type="button" class="modal-btn" id="closeModalBtn">ตกลง</button>
+      <h2 id="modalTitle" class="modal-title">ส่งใบสมัครเรียบร้อยแล้ว</h2>
+      <p class="modal-message">ขอบคุณที่สนใจสมัครงาน ทางร้านจะติดต่อเรียกสัมภาษณ์งานตามเบอร์โทรของผู้สมัครค่ะ</p>
+      <button type="button" id="closeModalBtn" class="modal-btn">ตกลง</button>
     </div>
   </div>
 
@@ -446,131 +620,314 @@
     const API_URL = "https://air-jobform-api.vercel.app/api/apply";
 
     const form = document.getElementById("jobForm");
+    const dobThaiInput = document.getElementById("dobThai");
+    const startDateThaiInput = document.getElementById("startDateThai");
+    const ageTextInput = document.getElementById("ageText");
+    const phoneInput = document.getElementById("phone");
+    const spousePhoneInput = document.getElementById("spousePhone");
+    const citizenInput = document.getElementById("citizenId");
+    const maritalSelect = document.getElementById("maritalStatus");
+    const spouseBox = document.getElementById("spouseBox");
+    const childrenCountInput = document.getElementById("childrenCount");
+    const childrenList = document.getElementById("childrenList");
+    const workHistoryList = document.getElementById("workHistoryList");
+    const addWorkBtn = document.getElementById("addWorkBtn");
     const submitBtn = document.getElementById("submitBtn");
-    const statusBar = document.getElementById("statusBar");
-    const modal = document.getElementById("successModal");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-    const birthDateInput = document.getElementById("birthDate");
-    const ageInput = document.getElementById("age");
+    const statusBox = document.getElementById("statusBox");
+    let isSubmitting = false;
 
-    closeModalBtn.addEventListener("click", () => modal.classList.remove("show"));
-
-    function setStatus(type, msg) {
-      statusBar.className = "status-bar show " + type;
-      statusBar.textContent = msg;
-    }
-
-    birthDateInput.addEventListener("input", () => {
-      const m = birthDateInput.value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-      if (!m) { ageInput.value = ""; return; }
-      const d = parseInt(m[1], 10);
-      const mo = parseInt(m[2], 10) - 1;
-      const y = parseInt(m[3], 10) - 543;
-      const dob = new Date(y, mo, d);
-      if (isNaN(dob.getTime())) { ageInput.value = ""; return; }
-      const now = new Date();
-      let age = now.getFullYear() - dob.getFullYear();
-      const md = now.getMonth() - dob.getMonth();
-      if (md < 0 || (md === 0 && now.getDate() < dob.getDate())) age--;
-      ageInput.value = age >= 0 && age < 100 ? age + " ปี" : "";
-    });
-
-    function fileToPayload(file) {
-      return new Promise((resolve, reject) => {
-        if (!file) return resolve(null);
-        if (file.type && file.type.startsWith("image/")) {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => {
-              const maxW = 1280;
-              let { width, height } = img;
-              if (width > maxW) {
-                height = Math.round((height * maxW) / width);
-                width = maxW;
-              }
-              const canvas = document.createElement("canvas");
-              canvas.width = width;
-              canvas.height = height;
-              canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-              const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-              resolve({
-                name: file.name.replace(/\.[^.]+$/, "") + ".jpg",
-                mimeType: "image/jpeg",
-                base64: dataUrl.split(",")[1] || ""
-              });
-            };
-            img.onerror = () => reject(new Error("อ่านไฟล์รูปไม่ได้: " + file.name));
-            img.src = ev.target.result;
-          };
-          reader.onerror = () => reject(new Error("โหลดไฟล์ไม่สำเร็จ: " + file.name));
-          reader.readAsDataURL(file);
+    function bindFileLabel(inputId, labelId, isMulti = false) {
+      const input = document.getElementById(inputId);
+      const label = document.getElementById(labelId);
+      input.addEventListener("change", () => {
+        if (!input.files.length) {
+          label.textContent = isMulti ? "ยังไม่ได้เลือกไฟล์ (รองรับหลายไฟล์)" : "ไม่ได้เลือกไฟล์ใด";
           return;
         }
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const dataUrl = String(ev.target.result || "");
-          resolve({
-            name: file.name,
-            mimeType: file.type || "application/octet-stream",
-            base64: dataUrl.split(",")[1] || ""
+        label.textContent = Array.from(input.files).map((f) => f.name).join(", ");
+      });
+    }
+    bindFileLabel("idCardFile", "idCardName");
+    bindFileLabel("photoFile", "photoName");
+    bindFileLabel("extraDocFile", "extraDocName");
+    bindFileLabel("certDocsFile", "certDocsName", true);
+
+    function formatDateSlash(el) {
+      const digits = el.value.replace(/\D/g, "").slice(0, 8);
+      if (digits.length > 4) el.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      else if (digits.length > 2) el.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      else el.value = digits;
+    }
+
+    function calculateAgeFromThaiDate(str) {
+      const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+      if (!match) return "";
+      const day = Number(match[1]);
+      const month = Number(match[2]);
+      let year = Number(match[3]);
+      if (year > 2400) year -= 543;
+      const birth = new Date(year, month - 1, day);
+      if (Number.isNaN(birth.getTime())) return "";
+      const now = new Date();
+      let years = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth() - birth.getMonth();
+      let days = now.getDate() - birth.getDate();
+      if (days < 0) {
+        months -= 1;
+        days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      return years < 0 ? "" : `${years} ปี ${months} เดือน ${days} วัน`;
+    }
+
+    function formatPhone(el) {
+      const d = el.value.replace(/\D/g, "").slice(0, 10);
+      if (d.length > 6) el.value = `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+      else if (d.length > 3) el.value = `${d.slice(0, 3)}-${d.slice(3)}`;
+      else el.value = d;
+    }
+
+    function formatCitizenId(el) {
+      const d = el.value.replace(/\D/g, "").slice(0, 13);
+      const parts = [];
+      if (d.length > 0) parts.push(d.slice(0, 1));
+      if (d.length > 1) parts.push(d.slice(1, 5));
+      if (d.length > 5) parts.push(d.slice(5, 10));
+      if (d.length > 10) parts.push(d.slice(10, 12));
+      if (d.length > 12) parts.push(d.slice(12, 13));
+      el.value = parts.join("-");
+    }
+
+    document.querySelectorAll("#coreSkills input[type='checkbox']").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const panel = document.getElementById(cb.dataset.panel);
+        if (panel) panel.classList.toggle("show", cb.checked);
+      });
+    });
+
+    function toggleSpouseBox() {
+      const showSpouse = maritalSelect.value === "สมรส" || maritalSelect.value === "หย่าร้าง";
+      spouseBox.classList.toggle("show", showSpouse);
+      if (!showSpouse) {
+        document.getElementById("spouseName").value = "";
+        spousePhoneInput.value = "";
+        document.getElementById("spouseWork").value = "";
+      }
+    }
+
+    function renderChildrenRows() {
+      const count = Math.max(0, Math.min(10, Number(childrenCountInput.value) || 0));
+      const existing = Array.from(childrenList.querySelectorAll(".repeat-item")).map((row) => ({
+        gender: row.querySelector(".child-gender")?.value || "ชาย",
+        age: row.querySelector(".child-age")?.value || ""
+      }));
+      childrenList.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const prev = existing[i] || { gender: "ชาย", age: "" };
+        const div = document.createElement("div");
+        div.className = "repeat-item";
+        div.innerHTML = `
+          <div class="repeat-head"><span>บุตรลำดับที่ ${i + 1}</span></div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">เพศ</label>
+              <select class="child-gender">
+                <option value="ชาย" ${prev.gender === "ชาย" ? "selected" : ""}>ชาย</option>
+                <option value="หญิง" ${prev.gender === "หญิง" ? "selected" : ""}>หญิง</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">อายุ (ปี/เดือน)</label>
+              <input class="child-age" value="${prev.age}" placeholder="เช่น 5 ขวบ" />
+            </div>
+          </div>
+        `;
+        childrenList.appendChild(div);
+      }
+    }
+
+    function addWorkRow(defaultIndex) {
+      const idx = defaultIndex || workHistoryList.children.length + 1;
+      const div = document.createElement("div");
+      div.className = "repeat-item";
+      div.innerHTML = `
+        <div class="repeat-head">
+          <span class="work-order">สถานที่ทำงานลำดับที่ ${idx}</span>
+          ${workHistoryList.children.length > 0 ? '<button type="button" class="btn-remove">ลบ</button>' : ""}
+        </div>
+        <div class="grid-4">
+          <div>
+            <label class="field-label">ปี (พ.ศ.)</label>
+            <input class="work-year" placeholder="เช่น 2565-2568" />
+          </div>
+          <div>
+            <label class="field-label">ชื่อร้าน / บริษัท</label>
+            <input class="work-shop" placeholder="ชื่อสถานที่ทำงาน" />
+          </div>
+          <div>
+            <label class="field-label">อายุงาน</label>
+            <input class="work-tenure" placeholder="เช่น 2 ปี 6 เดือน" />
+          </div>
+          <div>
+            <label class="field-label">เงินเดือน</label>
+            <input class="work-salary" placeholder="เช่น 16,000" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">ตำแหน่งงาน</label>
+          <input class="work-role" placeholder="เช่น ช่างแอร์ประจำ / ช่างไฟ" />
+        </div>
+      `;
+      const removeBtn = div.querySelector(".btn-remove");
+      if (removeBtn) {
+        removeBtn.addEventListener("click", () => {
+          div.remove();
+          Array.from(workHistoryList.querySelectorAll(".work-order")).forEach((el, i) => {
+            el.textContent = `สถานที่ทำงานลำดับที่ ${i + 1}`;
           });
+        });
+      }
+      workHistoryList.appendChild(div);
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = String(reader.result).split(",")[1] || "";
+          resolve({ name: file.name, mimeType: file.type, base64 });
         };
-        reader.onerror = () => reject(new Error("โหลดไฟล์ไม่สำเร็จ: " + file.name));
+        reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
+    dobThaiInput.addEventListener("input", () => {
+      formatDateSlash(dobThaiInput);
+      ageTextInput.value = calculateAgeFromThaiDate(dobThaiInput.value);
+    });
+    startDateThaiInput.addEventListener("input", () => formatDateSlash(startDateThaiInput));
+    phoneInput.addEventListener("input", () => formatPhone(phoneInput));
+    spousePhoneInput.addEventListener("input", () => formatPhone(spousePhoneInput));
+    citizenInput.addEventListener("input", () => formatCitizenId(citizenInput));
+    maritalSelect.addEventListener("change", toggleSpouseBox);
+    childrenCountInput.addEventListener("input", renderChildrenRows);
+    addWorkBtn.addEventListener("click", () => addWorkRow());
+
+    toggleSpouseBox();
+    renderChildrenRows();
+    addWorkRow(1);
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!form.reportValidity()) return;
+      if (isSubmitting) return;
+      statusBox.className = "status";
+      statusBox.textContent = "";
 
-      const skills = Array.from(form.querySelectorAll('input[name="skills"]:checked'))
-        .map((el) => el.value)
-        .join(", ");
+      if (phoneInput.value.replace(/\D/g, "").length !== 10) {
+        statusBox.className = "status err";
+        statusBox.textContent = "กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก";
+        return;
+      }
+      if (citizenInput.value.replace(/\D/g, "").length !== 13) {
+        statusBox.className = "status err";
+        statusBox.textContent = "กรุณากรอกเลขบัตรประชาชนให้ครบ 13 หลัก";
+        return;
+      }
 
-      const extraNotes = [
-        document.getElementById("notes").value.trim(),
-        document.getElementById("emergencyName").value.trim()
-          ? "ผู้ติดต่อฉุกเฉิน: " + document.getElementById("emergencyName").value.trim() + " (" + document.getElementById("emergencyPhone").value.trim() + ")"
-          : "",
-        document.getElementById("areaReady").value.trim()
-          ? "พื้นที่สะดวก: " + document.getElementById("areaReady").value.trim()
-          : "",
-        document.getElementById("probationNote").value.trim()
-          ? "ทดลองงาน: " + document.getElementById("probationNote").value.trim()
-          : ""
-      ].filter(Boolean).join(" | ");
+      const certFiles = Array.from(document.getElementById("certDocsFile").files);
+      const singleFiles = [
+        document.getElementById("idCardFile").files[0],
+        document.getElementById("photoFile").files[0],
+        document.getElementById("extraDocFile").files[0]
+      ].filter(Boolean);
+      const allFiles = [...singleFiles, ...certFiles];
 
+      if (allFiles.some((f) => f.size > 3 * 1024 * 1024)) {
+        statusBox.className = "status err";
+        statusBox.textContent = "มีไฟล์แนบขนาดเกิน 3 MB กรุณาเลือกไฟล์ที่เล็กลง";
+        return;
+      }
+
+      isSubmitting = true;
       submitBtn.disabled = true;
-      setStatus("loading", "กำลังส่งใบสมัครงาน กรุณารอสักครู่...");
+      submitBtn.textContent = "กำลังส่งใบสมัครและแนบเอกสาร...";
 
       try {
-        const idCardFile = await fileToPayload(document.getElementById("idCardFile").files[0]);
-        const extraFile = await fileToPayload(document.getElementById("extraFile").files[0]);
+        const [idCardData, photoData, extraDocData, certDocsData] = await Promise.all([
+          readFileAsBase64(document.getElementById("idCardFile").files[0]),
+          readFileAsBase64(document.getElementById("photoFile").files[0]),
+          readFileAsBase64(document.getElementById("extraDocFile").files[0]),
+          Promise.all(certFiles.map((f) => readFileAsBase64(f)))
+        ]);
+
+        const getChecked = (selector) =>
+          Array.from(document.querySelectorAll(`${selector} input:checked`)).map((el) => el.value).join(", ");
+
+        const childrenData = Array.from(childrenList.querySelectorAll(".repeat-item")).map((row, idx) => ({
+          order: idx + 1,
+          gender: row.querySelector(".child-gender").value,
+          age: row.querySelector(".child-age").value.trim()
+        }));
+
+        const workHistory = Array.from(workHistoryList.querySelectorAll(".repeat-item")).map((row, idx) => ({
+          order: idx + 1,
+          year: row.querySelector(".work-year").value.trim(),
+          shop: row.querySelector(".work-shop").value.trim(),
+          tenure: row.querySelector(".work-tenure").value.trim(),
+          salary: row.querySelector(".work-salary").value.trim(),
+          role: row.querySelector(".work-role").value.trim()
+        }));
 
         const payload = {
-          timestamp: new Date().toLocaleString("th-TH"),
-          position: document.getElementById("position").value.trim(),
+          position: document.getElementById("position").value,
           fullName: document.getElementById("fullName").value.trim(),
           nickname: document.getElementById("nickname").value.trim(),
-          birthDate: birthDateInput.value.trim(),
-          age: ageInput.value.trim(),
-          idCard: document.getElementById("idCard").value.trim(),
-          phone: document.getElementById("phone").value.trim(),
+          dobThai: dobThaiInput.value.trim(),
+          ageText: ageTextInput.value.trim(),
+          citizenId: citizenInput.value.trim(),
+          phone: phoneInput.value.trim(),
           lineId: document.getElementById("lineId").value.trim(),
           address: document.getElementById("address").value.trim(),
-          experience: document.getElementById("experience").value.trim(),
-          skills,
-          driverLicense: document.getElementById("driverLicense").value,
-          vehicle: document.getElementById("vehicle").value,
+          coreSkills: getChecked("#coreSkills"),
+          airSkills: getChecked("#airSkills"),
+          electricSkills: getChecked("#electricSkills"),
+          networkSkills: getChecked("#networkSkills"),
+          cctvSkills: getChecked("#cctvSkills"),
+          experience: document.getElementById("experience").value,
           tools: document.getElementById("tools").value,
-          expectedSalary: document.getElementById("expectedSalary").value.trim(),
-          startDate: document.getElementById("startDate").value.trim(),
-          workHistory: document.getElementById("workHistory").value.trim(),
-          notes: extraNotes,
-          idCardFile,
-          extraFile
+          educationLevel: document.getElementById("educationLevel").value,
+          schoolName: document.getElementById("schoolName").value.trim(),
+          major: document.getElementById("major").value.trim(),
+          certTypes: getChecked("#certTypes"),
+          govCert: document.getElementById("govCert").value.trim(),
+          workCerts: document.getElementById("workCerts").value.trim(),
+          workHistory,
+          maritalStatus: maritalSelect.value,
+          spouseName: document.getElementById("spouseName").value.trim(),
+          spousePhone: spousePhoneInput.value.trim(),
+          spouseWork: document.getElementById("spouseWork").value.trim(),
+          childrenCount: Number(childrenCountInput.value) || 0,
+          childrenData,
+          canDriveCar: document.getElementById("canDriveCar").checked ? "ขับได้" : "ขับไม่ได้",
+          carGear: document.getElementById("carGear").value,
+          carLicense: document.getElementById("carLicense").value,
+          hasCar: document.getElementById("hasCar").value,
+          canDriveMoto: document.getElementById("canDriveMoto").checked ? "ขับได้" : "ขับไม่ได้",
+          motoGear: document.getElementById("motoGear").value,
+          motoLicense: document.getElementById("motoLicense").value,
+          hasMoto: document.getElementById("hasMoto").value,
+          salary: document.getElementById("salary").value.trim(),
+          startDateThai: startDateThaiInput.value.trim(),
+          note: document.getElementById("note").value.trim(),
+          idCardFile: idCardData,
+          photoFile: photoData,
+          extraDocFile: extraDocData,
+          certDocsFiles: certDocsData
         };
 
         const res = await fetch(API_URL, {
@@ -590,15 +947,41 @@
           throw new Error((result && result.message) || "บันทึกไม่สำเร็จ (HTTP " + res.status + ")");
         }
 
-        setStatus("success", "ส่งใบสมัครงานเรียบร้อยแล้ว");
-        modal.classList.add("show");
+        const msg = "ขอบคุณที่สนใจสมัครงาน ทางร้านจะติดต่อเรียกสัมภาษณ์งานตามเบอร์โทรของผู้สมัครค่ะ";
+        statusBox.className = "status ok";
+        statusBox.textContent = msg;
+        document.getElementById("successModal").classList.add("show");
         form.reset();
-        ageInput.value = "";
+        ageTextInput.value = "";
+        document.getElementById("idCardName").textContent = "ไม่ได้เลือกไฟล์ใด";
+        document.getElementById("photoName").textContent = "ไม่ได้เลือกไฟล์ใด";
+        document.getElementById("extraDocName").textContent = "ไม่ได้เลือกไฟล์ใด";
+        document.getElementById("certDocsName").textContent = "ยังไม่ได้เลือกไฟล์ (รองรับหลายไฟล์)";
+        document.querySelectorAll(".dynamic-panel").forEach((p) => p.classList.remove("show"));
+        workHistoryList.innerHTML = "";
+        addWorkRow(1);
+        renderChildrenRows();
+        toggleSpouseBox();
       } catch (err) {
-        setStatus("error", "ส่งใบสมัครไม่สำเร็จ: " + (err.message || "เกิดข้อผิดพลาด"));
+        statusBox.className = "status err";
+        statusBox.textContent = "ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
       } finally {
+        isSubmitting = false;
         submitBtn.disabled = false;
+        submitBtn.textContent = "ส่งใบสมัครงาน";
       }
+    });
+
+    const successModal = document.getElementById("successModal");
+    function resetToStart() {
+      successModal.classList.remove("show");
+      statusBox.className = "status";
+      statusBox.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.getElementById("closeModalBtn").addEventListener("click", resetToStart);
+    successModal.addEventListener("click", (e) => {
+      if (e.target === successModal) resetToStart();
     });
   </script>
 </body>
