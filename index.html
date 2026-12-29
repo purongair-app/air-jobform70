@@ -1,3 +1,3371 @@
+
+การสนทนากับ Gemini
+สร้างใบสมัครงาน ช่างแอร์บ้าน ให้เชือมกับกูเก้ลซีต
+
+สร้างไฟล์ Google Sheets สำหรับเป็นฐานข้อมูลรับใบสมัครงานช่างแอร์บ้านของ Purong Air Service (เพื่อนแอร์ เซอร์วิส) เรียบร้อยแล้วครับ
+
+ใบสมัครงานช่างแอร์บ้าน - Purong Air Service (เพื่อนแอร์ เซอร์วิส)
+
+
+โครงสร้างภายในไฟล์
+แท็บ รายการผู้สมัคร (20 คอลัมน์):
+
+ข้อมูลผู้สมัคร (A–Q): ประทับเวลา, ชื่อ-นามสกุล, ชื่อเล่น, วัน/เดือน/ปีเกิด, เบอร์โทรศัพท์, Line ID, ที่อยู่ปัจจุบัน, ตำแหน่งที่สมัคร, ประสบการณ์ทำงาน (ปี), ทักษะงานแอร์ที่ทำได้, ใบขับขี่, ยานพาหนะส่วนตัว, เครื่องมือช่างส่วนตัว, เงินเดือน/ค่าจ้างที่คาดหวัง, วันที่พร้อมเริ่มงาน, ประวัติการทำงานล่าสุด และหมายเหตุ
+
+การติดตามผล (R–T): ดรอปดาวน์ สถานะการพิจารณา (รอตรวจสอบ, นัดสัมภาษณ์, ทดลองงาน, ผ่านการคัดเลือก, ไม่ผ่าน) พร้อมช่องวันที่นัดสัมภาษณ์และความเห็นผู้สัมภาษณ์
+
+แท็บ สรุปภาพรวม: การ์ดแสดงจำนวนผู้สมัครทั้งหมด ตารางสรุปแยกตามสถานะพร้อมสูตรคำนวณอัตโนมัติ (COUNTA, COUNTIF, IFERROR, SUM) และแผนภูมิแท่งอัปเดตแบบเรียลไทม์
+
+วิธีเชื่อมใบสมัครเข้ากับ Google Sheets นี้ (2 ทางเลือก)
+วิธีที่ 1: ใช้ Google Forms (เร็วที่สุด ไม่ต้องเขียนโค้ด)
+เปิด Google Sheets ที่สร้างไว้ด้านบน แล้วไปที่เมนู เครื่องมือ (Tools) → สร้างฟอร์มใหม่ (Create a new form)
+
+สร้างคำถามให้ตรงกับหัวตารางในแท็บ รายการผู้สมัคร (คอลัมน์ B–Q) โดยเลือกชนิดคำถามให้เหมาะ เช่น:
+
+ตำแหน่งที่สมัคร: เลือกได้ข้อเดียว (ช่างแอร์ประจำ, ผู้ช่วยช่างแอร์, ช่างซ่อม/ล้างแอร์)
+
+ทักษะงานแอร์ที่ทำได้: ช่องทำเครื่องหมาย (ล้างแอร์, ติดตั้งใหม่, ซ่อม/ตรวจเช็ก, เติมน้ำยา, ย้ายแอร์, เดินท่อ/ระบบไฟ)
+
+ใบขับขี่: เลือกได้ข้อเดียว (ไม่มี, รถจักรยานยนต์, รถยนต์, ทั้งคู่)
+
+เมื่อมีคนส่งฟอร์ม ข้อมูลจะวิ่งเข้าแท็บการตอบกลับใหม่ในชีตไฟล์นี้ทันที
+
+วิธีที่ 2: เชื่อมจากหน้าเว็บสมัครงาน (ผ่าน Google Apps Script)
+หากต้องการทำหน้าเว็บสมัครงานเฉพาะของร้านแล้วส่งข้อมูลตรงเข้าแท็บ รายการผู้สมัคร ให้ไปที่ ส่วนขยาย (Extensions) → Apps Script ในไฟล์ชีตนี้ แล้ววางโค้ดนี้:
+
+JavaScript
+function doPost(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('รายการผู้สมัคร');
+  const data = JSON.parse(e.postData.contents);
+
+  sheet.appendRow([
+    new Date(),
+    data.fullName || '',
+    data.nickname || '',
+    data.dob || '',
+    data.phone || '',
+    data.lineId || '',
+    data.address || '',
+    data.position || '',
+    data.experience || '',
+    data.skills || '',
+    data.license || '',
+    data.vehicle || '',
+    data.tools || '',
+    data.salary || '',
+    data.startDate || '',
+    data.lastJob || '',
+    data.note || '',
+    'รอตรวจสอบ',
+    '',
+    ''
+  ]);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+จากนั้นกด Deploy → New deployment → เลือก Web app ตั้งค่า Who has access เป็น Anyone แล้วนำ URL ที่ได้ไปใช้เป็น Endpoint สำหรับส่งข้อมูลจากหน้าเว็บครับ
+
+ต้องการให้สร้างหน้าเว็บฟอร์มสมัครงานช่างแอร์บ้านพร้อมเชื่อมโค้ดนี้ให้เลยไหม?
+
+ใช่
+https://script.google.com/macros/s/AKfycbwChNICAV_meJWpoRD9tDsILg4hiUamPtd2zEGYa7lej0taoJJ7k4ceORT0uId790c-Hg/exec
+
+รับทราบครับ นำ URL ที่ Deploy แล้วมาใส่ในหน้าเว็บฟอร์มสมัครงานของ Purong Air Service (เพื่อนแอร์ เซอร์วิส) ให้เรียบร้อยแล้ว โดยตั้งค่าฟิลด์ให้ตรงกับคอลัมน์ในแท็บ รายการผู้สมัคร (B–Q) และส่งค่าไปที่ Endpoint ของคุณโดยตรง
+
+หน้าเว็บฟอร์มสมัครงาน (apply.html)
+บันทึกเป็นไฟล์ .html แล้วเปิดใช้งานหรืออัปโหลดขึ้น Vercel / โฮสติ้งได้เลยครับ:
+
+HTML
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สมัครงานช่างแอร์บ้าน | Purong Air Service</title>
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --card: #ffffff;
+      --primary: #0f5298;
+      --primary-hover: #0b3d73;
+      --text: #172536;
+      --muted: #5b6d82;
+      --border: #d5e0ec;
+      --ok-bg: #e7f6ec;
+      --ok-text: #166534;
+      --err-bg: #fdecec;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 14px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 82, 152, 0.08);
+    }
+    .header {
+      background: linear-gradient(135deg, #0f5298, #1d78c1);
+      color: #fff;
+      padding: 24px;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    .header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    form { padding: 24px; display: grid; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 82, 152, 0.22);
+      border-color: var(--primary);
+    }
+    .skills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafcff;
+    }
+    .skills label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .skills input { width: auto; margin: 0; }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .status {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+    .status.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .status.err { display: block; background: var(--err-bg); color: var(--err-text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>ใบสมัครงานช่างแอร์บ้าน</h1>
+      <p>Purong Air Service (เพื่อนแอร์ เซอร์วิส)</p>
+    </div>
+
+    <form id="jobForm">
+      <div class="grid-2">
+        <div>
+          <label for="fullName">ชื่อ-นามสกุล *</label>
+          <input id="fullName" name="fullName" required />
+        </div>
+        <div>
+          <label for="nickname">ชื่อเล่น</label>
+          <input id="nickname" name="nickname" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="dob">วัน/เดือน/ปีเกิด</label>
+          <input id="dob" name="dob" type="date" />
+        </div>
+        <div>
+          <label for="phone">เบอร์โทรศัพท์ *</label>
+          <input id="phone" name="phone" type="tel" required />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="lineId">Line ID</label>
+          <input id="lineId" name="lineId" />
+        </div>
+        <div>
+          <label for="position">ตำแหน่งที่สมัคร *</label>
+          <select id="position" name="position" required>
+            <option value="">-- เลือกตำแหน่ง --</option>
+            <option value="ช่างแอร์ประจำ">ช่างแอร์ประจำ</option>
+            <option value="ผู้ช่วยช่างแอร์">ผู้ช่วยช่างแอร์</option>
+            <option value="ช่างซ่อม/ล้างแอร์">ช่างซ่อม/ล้างแอร์</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="address">ที่อยู่ปัจจุบัน *</label>
+        <textarea id="address" name="address" rows="2" required></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="experience">ประสบการณ์ทำงานด้านแอร์บ้าน (ปี)</label>
+          <input id="experience" name="experience" type="number" min="0" step="0.5" placeholder="เช่น 2" />
+        </div>
+        <div>
+          <label for="license">ใบขับขี่</label>
+          <select id="license" name="license">
+            <option value="ไม่มี">ไม่มี</option>
+            <option value="รถจักรยานยนต์">รถจักรยานยนต์</option>
+            <option value="รถยนต์">รถยนต์</option>
+            <option value="ทั้งคู่">ทั้งคู่</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label>ทักษะงานแอร์ที่ทำได้</label>
+        <div class="skills">
+          <label><input type="checkbox" value="ล้างแอร์" /> ล้างแอร์</label>
+          <label><input type="checkbox" value="ติดตั้งใหม่" /> ติดตั้งใหม่</label>
+          <label><input type="checkbox" value="ซ่อม/ตรวจเช็ก" /> ซ่อม/ตรวจเช็ก</label>
+          <label><input type="checkbox" value="เติมน้ำยา" /> เติมน้ำยา</label>
+          <label><input type="checkbox" value="ย้ายแอร์" /> ย้ายแอร์</label>
+          <label><input type="checkbox" value="เดินท่อ/ระบบไฟ" /> เดินท่อ/ระบบไฟ</label>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="vehicle">มียานพาหนะส่วนตัวหรือไม่</label>
+          <select id="vehicle" name="vehicle">
+            <option value="มี">มี</option>
+            <option value="ไม่มี">ไม่มี</option>
+          </select>
+        </div>
+        <div>
+          <label for="tools">มีเครื่องมือช่างส่วนตัวหรือไม่</label>
+          <select id="tools" name="tools">
+            <option value="มีครบ">มีครบ</option>
+            <option value="มีบางส่วน">มีบางส่วน</option>
+            <option value="ไม่มี">ไม่มี</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="salary">เงินเดือน/ค่าจ้างที่คาดหวัง</label>
+          <input id="salary" name="salary" placeholder="เช่น 15,000 บาท/เดือน หรือ 500/วัน" />
+        </div>
+        <div>
+          <label for="startDate">วันที่พร้อมเริ่มงาน</label>
+          <input id="startDate" name="startDate" type="date" />
+        </div>
+      </div>
+
+      <div>
+        <label for="lastJob">ประวัติการทำงานล่าสุด / ร้านที่เคยทำ</label>
+        <textarea id="lastJob" name="lastJob" rows="2"></textarea>
+      </div>
+
+      <div>
+        <label for="note">หมายเหตุเพิ่มเติม</label>
+        <textarea id="note" name="note" rows="2"></textarea>
+      </div>
+
+      <button id="submitBtn" type="submit">ส่งใบสมัครงาน</button>
+      <div id="statusBox" class="status" role="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwChNICAV_meJWpoRD9tDsILg4hiUamPtd2zEGYa7lej0taoJJ7k4ceORT0uId790c-Hg/exec";
+
+    const form = document.getElementById("jobForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusBox.className = "status";
+      statusBox.textContent = "";
+
+      const skills = Array.from(document.querySelectorAll(".skills input:checked"))
+        .map((el) => el.value)
+        .join(", ");
+
+      const payload = {
+        fullName: form.fullName.value.trim(),
+        nickname: form.nickname.value.trim(),
+        dob: form.dob.value,
+        phone: form.phone.value.trim(),
+        lineId: form.lineId.value.trim(),
+        address: form.address.value.trim(),
+        position: form.position.value,
+        experience: form.experience.value,
+        skills,
+        license: form.license.value,
+        vehicle: form.vehicle.value,
+        tools: form.tools.value,
+        salary: form.salary.value.trim(),
+        startDate: form.startDate.value,
+        lastJob: form.lastJob.value.trim(),
+        note: form.note.value.trim()
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "กำลังส่งข้อมูล...";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        statusBox.className = "status ok";
+        statusBox.textContent = "ส่งใบสมัครเรียบร้อยแล้ว ทางร้านจะติดต่อกลับตามข้อมูลที่ให้ไว้ครับ";
+        form.reset();
+      } catch (err) {
+        statusBox.className = "status err";
+        statusBox.textContent = "ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง หรือติดต่อทางร้านโดยตรง";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "ส่งใบสมัครงาน";
+      }
+    });
+  </script>
+</body>
+</html>
+ข้อควรเช็กหลังกดส่ง 1 ครั้ง
+เปิดชีต รายการผู้สมัคร เพื่อดูว่าแถวใหม่ลงตรงคอลัมน์ A–T หรือไม่ (โดยเฉพาะ R ที่เป็น รอตรวจสอบ เพื่อให้สูตรในแท็บ สรุปภาพรวม นับต่อได้ทันที)
+
+ถ้ากดส่งแล้วข้อมูลไม่เข้า ให้ตรวจใน Apps Script ว่า Deploy ล่าสุด ชี้ไปที่โค้ด doPost(e) ที่อัปเดตแล้ว และตั้งสิทธิ์ Who has access เป็น Anyone
+
+ต้องการให้เพิ่มหน้าแอดมินดูรายชื่อผู้สมัครและเปลี่ยนสถานะจากเว็บเลยไหม?
+
+ใช่
+ว่างแบบไหน
+
+น่าจะหมายถึง "วางโค้ดตรงไหน" ใช่ไหมครับ แยกให้ 2 กรณีเลยครับ:
+
+1. โค้ดหน้าเว็บฟอร์ม (apply.html ที่ส่งให้ล่าสุด)
+ลองเปิดดูในเครื่องก่อน: คัดลอกโค้ดทั้งหมดไปวางใน Notepad หรือ VS Code → กด Save ตั้งชื่อไฟล์ว่า apply.html (เลือก Save as type เป็น All Files) → ดับเบิลคลิกเปิดด้วย Chrome เพื่อทดสอบกรอกและกดส่งได้ทันที
+
+เอาขึ้นออนไลน์เพื่อส่งลิงก์ให้คนสมัคร: นำไฟล์ apply.html ไปเปลี่ยนชื่อเป็น index.html แล้วนำไปวางในโปรเจกต์บน Vercel (หรือลากโฟลเดอร์ไปวางบน Netlify Drop) เพื่อรับลิงก์ https://... ไปแชร์ต่อได้เลยครับ
+
+2. โค้ด Google Apps Script (doPost)
+(เผื่อต้องการเช็กหรือแก้ในชีต)
+
+เปิดไฟล์ Google Sheets ใบสมัครงานช่างแอร์บ้าน
+
+ไปที่เมนู ส่วนขยาย (Extensions) → Apps Script
+
+ลบโค้ดเดิมในไฟล์ Code.gs ออก แล้ววางโค้ด doPost(e) ลงไป → กด บันทึก
+
+กด การทำให้ใช้งานได้ (Deploy) → จัดการการทำให้ใช้งานได้ (Manage deployments) → กดรูปดินสอแก้ไข → เลือก เวอร์ชันใหม่ (New version) → กด ทำให้ใช้งานได้ (Deploy)
+
+ถ้าหมายถึงเอาไปวางในแอปหรือแพลตฟอร์มอื่น (เช่น WordPress, เว็บเดิมของร้าน หรือ GitHub) แจ้งได้เลยครับ เดี๋ยวปรับวิธีวางให้ตรงจุดครับ
+
+รูปที่หนึ่ง
+
+เพิ่มเติม ทักษะงาน
+
+งานแอร์
+
+งานระบบไฟ
+
+งานระบบเน็ตเวิอร
+
+งานระบบกล้องวงจรปิด
+
+รูปที่สอง
+
+ปรับแก้ไขวันที่ เป้นไทย แล้วคำนวนวันอายุ
+
+เบอร์ 10ตัว มีขีด
+
+เพิ่ม ช่องเลขบัตรประชาชน 13ตัวมีขีด
+
+รุปที่สาม
+
+เอาอออก ช่างล้างแอร์
+
+...
+
+เพิ่มข้อมูลขับขี่รถยนต์ ระบบเกียร์
+
+ความสามารถ ขับรถ ใบขับขี่
+
+มีรถยนตของตัวเองหรือไม่
+
+ช่องแนบเอกสาร บัตรประชาชน รูปถ่ายผู้สมัคร
+
+สถาณะครอบครัว
+
+ข้อมูลคู่สมรส จำนวนบุตร อายุ
+
+อัปเดตหน้าเว็บฟอร์มสมัครงาน (apply.html) ให้ครบทุกจุดตามที่ระบุจากทั้ง 3 รูปแล้วครับ รวมถึงปรับหัวตารางใน Google Sheets (รายการผู้สมัคร) และโค้ด doPost ของ Apps Script ให้รองรับฟิลด์ใหม่ทั้งหมด (หมายเหตุ: การอัปโหลดไฟล์แนบบัตรประชาชน/รูปถ่ายผู้สมัครไปเก็บใน Google Drive ต้องเพิ่มโค้ดรับ Base64 ใน Apps Script ด้วย จึงใส่ตัวช่วยไว้ให้ด้านล่างครับ)
+
+สรุปสิ่งที่ปรับปรุง
+รูปที่ 1 — ทักษะงาน: เพิ่มตัวเลือก งานแอร์, งานระบบไฟ, งานระบบเน็ตเวิร์ก, งานระบบกล้องวงจรปิด (คงหมวดย่อยงานแอร์ไว้เลือกเสริมได้)
+
+รูปที่ 2 — วันเกิด/อายุ, เบอร์โทร, เลขบัตรประชาชน:
+
+รองรับกรอกวันเกิดแบบ พ.ศ. (หรือแปลงจาก ค.ศ. เป็น พ.ศ. อัตโนมัติ) พร้อมคำนวณ อายุ (ปี/เดือน/วัน) แสดงทันที
+
+จัดรูปแบบเบอร์โทร 10 หลักมีขีด (081-234-5678)
+
+เพิ่มช่องเลขบัตรประชาชน 13 หลักมีขีด (1-2345-67890-12-3)
+
+รูปที่ 3 — ตำแหน่ง, การขับขี่, เอกสารแนบ, ครอบครัว:
+
+เอาตัวเลือก ช่างซ่อม/ล้างแอร์ ออก เหลือ ช่างแอร์ประจำ และ ผู้ช่วยช่างแอร์
+
+เพิ่ม ความสามารถขับรถ, ระบบเกียร์ (เกียร์ออโต้ / เกียร์ธรรมดา / ทั้งคู่), ใบขับขี่, มีรถยนต์ส่วนตัวหรือไม่
+
+เพิ่ม สถานะครอบครัว, ข้อมูลคู่สมรส, จำนวนบุตร, อายุบุตร
+
+เพิ่มช่องแนบ บัตรประชาชน และ รูปถ่ายผู้สมัคร (แปลงเป็น Base64 ส่งพร้อมฟอร์ม)
+
+โค้ดหน้าเว็บฟอร์มฉบับอัปเดต (apply.html)
+HTML
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สมัครงานช่างแอร์บ้าน | Purong Air Service</title>
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --card: #ffffff;
+      --primary: #0f5298;
+      --primary-hover: #0b3d73;
+      --text: #172536;
+      --muted: #5b6d82;
+      --border: #d5e0ec;
+      --ok-bg: #e7f6ec;
+      --ok-text: #166534;
+      --err-bg: #fdecec;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 14px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 82, 152, 0.08);
+    }
+    .header {
+      background: linear-gradient(135deg, #0f5298, #1d78c1);
+      color: #fff;
+      padding: 24px;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    .header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    form { padding: 24px; display: grid; gap: 16px; }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-top: 6px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 650px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input[readonly] { background: #f4f7fa; color: var(--primary); font-weight: 600; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 82, 152, 0.22);
+      border-color: var(--primary);
+    }
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafcff;
+    }
+    .check-grid label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .check-grid input { width: auto; margin: 0; }
+    .family-box {
+      display: none;
+      gap: 14px;
+      padding: 14px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: #f9fbfe;
+    }
+    .family-box.show { display: grid; }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .status {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+    .status.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .status.err { display: block; background: var(--err-bg); color: var(--err-text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>ใบสมัครงานช่างแอร์บ้าน</h1>
+      <p>Purong Air Service (เพื่อนแอร์ เซอร์วิส)</p>
+    </div>
+
+    <form id="jobForm">
+      <div class="section-title">ข้อมูลส่วนตัว</div>
+      <div class="grid-2">
+        <div>
+          <label for="fullName">ชื่อ-นามสกุล *</label>
+          <input id="fullName" name="fullName" required />
+        </div>
+        <div>
+          <label for="nickname">ชื่อเล่น</label>
+          <input id="nickname" name="nickname" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="dobThai">วัน/เดือน/ปีเกิด (พ.ศ.) *</label>
+          <input id="dobThai" name="dobThai" placeholder="วว/ดด/พศ เช่น 15/05/2538" maxlength="10" required />
+          <div class="hint">กรอกเป็น พ.ศ. ระบบจะคำนวณอายุให้อัตโนมัติ</div>
+        </div>
+        <div>
+          <label for="ageText">อายุปัจจุบัน</label>
+          <input id="ageText" name="ageText" readonly placeholder="คำนวณอัตโนมัติ" />
+        </div>
+        <div>
+          <label for="citizenId">เลขบัตรประชาชน (13 หลัก) *</label>
+          <input id="citizenId" name="citizenId" placeholder="1-2345-67890-12-3" maxlength="17" required />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="phone">เบอร์โทรศัพท์ (10 หลัก) *</label>
+          <input id="phone" name="phone" type="tel" placeholder="081-234-5678" maxlength="12" required />
+        </div>
+        <div>
+          <label for="lineId">Line ID</label>
+          <input id="lineId" name="lineId" />
+        </div>
+        <div>
+          <label for="position">ตำแหน่งที่สมัคร *</label>
+          <select id="position" name="position" required>
+            <option value="">-- เลือกตำแหน่ง --</option>
+            <option value="ช่างแอร์ประจำ">ช่างแอร์ประจำ</option>
+            <option value="ผู้ช่วยช่างแอร์">ผู้ช่วยช่างแอร์</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="address">ที่อยู่ปัจจุบัน *</label>
+        <textarea id="address" name="address" rows="2" required></textarea>
+      </div>
+
+      <div class="section-title">สถานะครอบครัว</div>
+      <div class="grid-2">
+        <div>
+          <label for="maritalStatus">สถานะครอบครัว *</label>
+          <select id="maritalStatus" name="maritalStatus" required>
+            <option value="โสด">โสด</option>
+            <option value="สมรส">สมรส</option>
+            <option value="หย่าร้าง / หม้าย">หย่าร้าง / หม้าย</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="familyBox" class="family-box">
+        <div class="grid-3">
+          <div>
+            <label for="spouseInfo">ข้อมูลคู่สมรส (ชื่อ / อาชีพ / เบอร์โทร)</label>
+            <input id="spouseInfo" name="spouseInfo" placeholder="เช่น สมหญิง / ค้าขาย / 089-xxx-xxxx" />
+          </div>
+          <div>
+            <label for="childrenCount">จำนวนบุตร (คน)</label>
+            <input id="childrenCount" name="childrenCount" type="number" min="0" value="0" />
+          </div>
+          <div>
+            <label for="childrenAges">อายุบุตร (ระบุทีละคน)</label>
+            <input id="childrenAges" name="childrenAges" placeholder="เช่น 5 ขวบ, 8 ขวบ" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">ทักษะงานและประสบการณ์</div>
+      <div>
+        <label>ทักษะงานหลักที่ทำได้</label>
+        <div class="check-grid" id="coreSkills">
+          <label><input type="checkbox" value="งานแอร์" /> งานแอร์</label>
+          <label><input type="checkbox" value="งานระบบไฟ" /> งานระบบไฟ</label>
+          <label><input type="checkbox" value="งานระบบเน็ตเวิร์ก" /> งานระบบเน็ตเวิร์ก</label>
+          <label><input type="checkbox" value="งานระบบกล้องวงจรปิด" /> งานระบบกล้องวงจรปิด</label>
+        </div>
+      </div>
+
+      <div>
+        <label>ทักษะงานแอร์เพิ่มเติม</label>
+        <div class="check-grid" id="airSkills">
+          <label><input type="checkbox" value="ล้างแอร์" /> ล้างแอร์</label>
+          <label><input type="checkbox" value="ติดตั้งใหม่" /> ติดตั้งใหม่</label>
+          <label><input type="checkbox" value="ซ่อม/ตรวจเช็ก" /> ซ่อม/ตรวจเช็ก</label>
+          <label><input type="checkbox" value="เติมน้ำยา" /> เติมน้ำยา</label>
+          <label><input type="checkbox" value="ย้ายแอร์" /> ย้ายแอร์</label>
+          <label><input type="checkbox" value="เดินท่อ/ระบบไฟ" /> เดินท่อ/ระบบไฟ</label>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="experience">ประสบการณ์ทำงาน (ปี)</label>
+          <input id="experience" name="experience" type="number" min="0" step="0.5" placeholder="เช่น 2" />
+        </div>
+        <div>
+          <label for="tools">มีเครื่องมือช่างส่วนตัวหรือไม่</label>
+          <select id="tools" name="tools">
+            <option value="มีครบ">มีครบ</option>
+            <option value="มีบางส่วน">มีบางส่วน</option>
+            <option value="ไม่มี">ไม่มี</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title">การขับขี่และยานพาหนะ</div>
+      <div class="grid-2">
+        <div>
+          <label>ความสามารถขับรถ</label>
+          <div class="check-grid" id="drivingAbility">
+            <label><input type="checkbox" value="ขับรถยนต์ได้" /> ขับรถยนต์ได้</label>
+            <label><input type="checkbox" value="ขับรถจักรยานยนต์ได้" /> ขับรถจักรยานยนต์ได้</label>
+          </div>
+        </div>
+        <div>
+          <label for="gearType">ระบบเกียร์รถยนต์ที่ขับได้</label>
+          <select id="gearType" name="gearType">
+            <option value="ไม่ระบุ / ขับไม่ได้">ไม่ระบุ / ขับไม่ได้</option>
+            <option value="เกียร์ออโต้ (AT)">เกียร์ออโต้ (AT)</option>
+            <option value="เกียร์ธรรมดา (MT)">เกียร์ธรรมดา (MT)</option>
+            <option value="ขับได้ทั้งเกียร์ออโต้และธรรมดา">ขับได้ทั้งเกียร์ออโต้และธรรมดา</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="license">ใบขับขี่</label>
+          <select id="license" name="license">
+            <option value="ไม่มี">ไม่มี</option>
+            <option value="รถจักรยานยนต์">รถจักรยานยนต์</option>
+            <option value="รถยนต์">รถยนต์</option>
+            <option value="ทั้งคู่">ทั้งคู่</option>
+          </select>
+        </div>
+        <div>
+          <label for="hasCar">มีรถยนต์ส่วนตัวหรือไม่</label>
+          <select id="hasCar" name="hasCar">
+            <option value="ไม่มี">ไม่มี</option>
+            <option value="มี">มี</option>
+          </select>
+        </div>
+        <div>
+          <label for="vehicle">มียานพาหนะส่วนตัว (รวม จยย.)</label>
+          <select id="vehicle" name="vehicle">
+            <option value="มี">มี</option>
+            <option value="ไม่มี">ไม่มี</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title">ค่าจ้าง การเริ่มงาน และประวัติ</div>
+      <div class="grid-2">
+        <div>
+          <label for="salary">เงินเดือน/ค่าจ้างที่คาดหวัง</label>
+          <input id="salary" name="salary" placeholder="เช่น 15,000 บาท/เดือน หรือ 500/วัน" />
+        </div>
+        <div>
+          <label for="startDateThai">วันที่พร้อมเริ่มงาน (พ.ศ.)</label>
+          <input id="startDateThai" name="startDateThai" placeholder="วว/ดด/พศ เช่น 05/01/2570" maxlength="10" />
+        </div>
+      </div>
+
+      <div>
+        <label for="lastJob">ประวัติการทำงานล่าสุด / ร้านที่เคยทำ</label>
+        <textarea id="lastJob" name="lastJob" rows="2"></textarea>
+      </div>
+
+      <div>
+        <label for="note">หมายเหตุเพิ่มเติม</label>
+        <textarea id="note" name="note" rows="2"></textarea>
+      </div>
+
+      <div class="section-title">แนบเอกสารประกอบ</div>
+      <div class="grid-2">
+        <div>
+          <label for="idCardFile">สำเนา/รูปบัตรประชาชน *</label>
+          <input id="idCardFile" name="idCardFile" type="file" accept="image/*,.pdf" required />
+          <div class="hint">รองรับไฟล์รูปภาพหรือ PDF (แนะนำไม่เกิน 3 MB)</div>
+        </div>
+        <div>
+          <label for="photoFile">รูปถ่ายผู้สมัคร *</label>
+          <input id="photoFile" name="photoFile" type="file" accept="image/*" required />
+          <div class="hint">รูปถ่ายหน้าตรงชัดเจน (แนะนำไม่เกิน 3 MB)</div>
+        </div>
+      </div>
+
+      <button id="submitBtn" type="submit">ส่งใบสมัครงาน</button>
+      <div id="statusBox" class="status" role="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwChNICAV_meJWpoRD9tDsILg4hiUamPtd2zEGYa7lej0taoJJ7k4ceORT0uId790c-Hg/exec";
+
+    const form = document.getElementById("jobForm");
+    const dobThaiInput = document.getElementById("dobThai");
+    const startDateThaiInput = document.getElementById("startDateThai");
+    const ageTextInput = document.getElementById("ageText");
+    const phoneInput = document.getElementById("phone");
+    const citizenInput = document.getElementById("citizenId");
+    const maritalSelect = document.getElementById("maritalStatus");
+    const familyBox = document.getElementById("familyBox");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    function formatDateSlash(el) {
+      const digits = el.value.replace(/\D/g, "").slice(0, 8);
+      if (digits.length > 4) {
+        el.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      } else if (digits.length > 2) {
+        el.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      } else {
+        el.value = digits;
+      }
+    }
+
+    function calculateAgeFromThaiDate(str) {
+      const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+      if (!match) return "";
+      const day = Number(match[1]);
+      const month = Number(match[2]);
+      let year = Number(match[3]);
+      if (year > 2400) year -= 543; // แปลง พ.ศ. เป็น ค.ศ. เพื่อคำนวณ
+      const birth = new Date(year, month - 1, day);
+      if (Number.isNaN(birth.getTime())) return "";
+
+      const now = new Date();
+      let years = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth() - birth.getMonth();
+      let days = now.getDate() - birth.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        days += prevMonthDays;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      if (years < 0) return "";
+      return `${years} ปี ${months} เดือน ${days} วัน`;
+    }
+
+    function formatPhone(el) {
+      const d = el.value.replace(/\D/g, "").slice(0, 10);
+      if (d.length > 6) el.value = `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+      else if (d.length > 3) el.value = `${d.slice(0, 3)}-${d.slice(3)}`;
+      else el.value = d;
+    }
+
+    function formatCitizenId(el) {
+      const d = el.value.replace(/\D/g, "").slice(0, 13);
+      const parts = [];
+      if (d.length > 0) parts.push(d.slice(0, 1));
+      if (d.length > 1) parts.push(d.slice(1, 5));
+      if (d.length > 5) parts.push(d.slice(5, 10));
+      if (d.length > 10) parts.push(d.slice(10, 12));
+      if (d.length > 12) parts.push(d.slice(12, 13));
+      el.value = parts.join("-");
+    }
+
+    function toggleFamilyBox() {
+      if (maritalSelect.value === "สมรส" || maritalSelect.value === "หย่าร้าง / หม้าย") {
+        familyBox.classList.add("show");
+      } else {
+        familyBox.classList.remove("show");
+      }
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = String(reader.result).split(",")[1] || "";
+          resolve({ name: file.name, mimeType: file.type, base64 });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    dobThaiInput.addEventListener("input", () => {
+      formatDateSlash(dobThaiInput);
+      ageTextInput.value = calculateAgeFromThaiDate(dobThaiInput.value);
+    });
+    startDateThaiInput.addEventListener("input", () => formatDateSlash(startDateThaiInput));
+    phoneInput.addEventListener("input", () => formatPhone(phoneInput));
+    citizenInput.addEventListener("input", () => formatCitizenId(citizenInput));
+    maritalSelect.addEventListener("change", toggleFamilyBox);
+    toggleFamilyBox();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusBox.className = "status";
+      statusBox.textContent = "";
+
+      if (phoneInput.value.replace(/\D/g, "").length !== 10) {
+        statusBox.className = "status err";
+        statusBox.textContent = "กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก";
+        return;
+      }
+      if (citizenInput.value.replace(/\D/g, "").length !== 13) {
+        statusBox.className = "status err";
+        statusBox.textContent = "กรุณากรอกเลขบัตรประชาชนให้ครบ 13 หลัก";
+        return;
+      }
+
+      const getChecked = (selector) =>
+        Array.from(document.querySelectorAll(`${selector} input:checked`))
+          .map((el) => el.value)
+          .join(", ");
+
+      const idCardFile = form.idCardFile.files[0];
+      const photoFile = form.photoFile.files[0];
+      const maxSize = 3 * 1024 * 1024;
+      if ((idCardFile && idCardFile.size > maxSize) || (photoFile && photoFile.size > maxSize)) {
+        statusBox.className = "status err";
+        statusBox.textContent = "ไฟล์แนบใหญ่เกิน 3 MB กรุณาเลือกไฟล์ที่เล็กลง";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "กำลังส่งข้อมูลและแนบเอกสาร...";
+
+      try {
+        const [idCardData, photoData] = await Promise.all([
+          readFileAsBase64(idCardFile),
+          readFileAsBase64(photoFile)
+        ]);
+
+        const payload = {
+          fullName: form.fullName.value.trim(),
+          nickname: form.nickname.value.trim(),
+          dobThai: form.dobThai.value.trim(),
+          ageText: form.ageText.value.trim(),
+          citizenId: form.citizenId.value.trim(),
+          phone: form.phone.value.trim(),
+          lineId: form.lineId.value.trim(),
+          address: form.address.value.trim(),
+          position: form.position.value,
+          maritalStatus: form.maritalStatus.value,
+          spouseInfo: form.spouseInfo.value.trim(),
+          childrenCount: form.childrenCount.value,
+          childrenAges: form.childrenAges.value.trim(),
+          coreSkills: getChecked("#coreSkills"),
+          airSkills: getChecked("#airSkills"),
+          experience: form.experience.value,
+          tools: form.tools.value,
+          drivingAbility: getChecked("#drivingAbility"),
+          gearType: form.gearType.value,
+          license: form.license.value,
+          hasCar: form.hasCar.value,
+          vehicle: form.vehicle.value,
+          salary: form.salary.value.trim(),
+          startDateThai: form.startDateThai.value.trim(),
+          lastJob: form.lastJob.value.trim(),
+          note: form.note.value.trim(),
+          idCardFile: idCardData,
+          photoFile: photoData
+        };
+
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        statusBox.className = "status ok";
+        statusBox.textContent = "ส่งใบสมัครและเอกสารเรียบร้อยแล้ว ทางร้านจะติดต่อกลับตามข้อมูลที่ให้ไว้ครับ";
+        form.reset();
+        ageTextInput.value = "";
+        toggleFamilyBox();
+      } catch (err) {
+        statusBox.className = "status err";
+        statusBox.textContent = "ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "ส่งใบสมัครงาน";
+      }
+    });
+  </script>
+</body>
+</html>
+โค้ด Google Apps Script ฝั่งรับข้อมูล + อัปโหลดไฟล์เข้า Google Drive (Code.gs)
+วางทับใน Apps Script ของชีต แล้ว Deploy → Manage deployments → Edit → New version → Deploy เพื่อให้รับไฟล์แนบและคอลัมน์ใหม่ตรงกัน:
+
+JavaScript
+const FOLDER_ID = ''; // ใส่ Folder ID ใน Google Drive สำหรับเก็บไฟล์แนบ (ถ้าเว้นว่างจะเก็บที่ Root)
+
+function saveFileToDrive(fileObj, prefix, applicantName) {
+  if (!fileObj || !fileObj.base64) return '';
+  const folder = FOLDER_ID ? DriveApp.getFolderById(FOLDER_ID) : DriveApp.getRootFolder();
+  const bytes = Utilities.base64Decode(fileObj.base64);
+  const blob = Utilities.newBlob(bytes, fileObj.mimeType || 'application/octet-stream', `${prefix}_${applicantName}_${fileObj.name}`);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return file.getUrl();
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('รายการผู้สมัคร');
+  const data = JSON.parse(e.postData.contents);
+  const safeName = (data.fullName || 'applicant').replace(/[\\/:*?"<>|]/g, '_');
+
+  const idCardUrl = saveFileToDrive(data.idCardFile, 'บัตรประชาชน', safeName);
+  const photoUrl = saveFileToDrive(data.photoFile, 'รูปถ่าย', safeName);
+
+  sheet.appendRow([
+    new Date(),
+    data.fullName || '',
+    data.nickname || '',
+    data.dobThai || '',
+    data.ageText || '',
+    data.citizenId || '',
+    data.phone || '',
+    data.lineId || '',
+    data.address || '',
+    data.position || '',
+    data.maritalStatus || '',
+    data.spouseInfo || '',
+    data.childrenCount || 0,
+    data.childrenAges || '',
+    data.coreSkills || '',
+    data.airSkills || '',
+    data.experience || '',
+    data.tools || '',
+    data.drivingAbility || '',
+    data.gearType || '',
+    data.license || '',
+    data.hasCar || '',
+    data.vehicle || '',
+    data.salary || '',
+    data.startDateThai || '',
+    data.lastJob || '',
+    data.note || '',
+    idCardUrl,
+    photoUrl,
+    'รอตรวจสอบ',
+    '',
+    ''
+  ]);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+หัวตารางในชีต รายการผู้สมัคร (แถว 1 คอลัมน์ A–AF)
+ให้ตรงกับ appendRow ด้านบนครับ:
+ประทับเวลา, ชื่อ-นามสกุล, ชื่อเล่น, วัน/เดือน/ปีเกิด (พ.ศ.), อายุปัจจุบัน, เลขบัตรประชาชน, เบอร์โทรศัพท์, Line ID, ที่อยู่ปัจจุบัน, ตำแหน่งที่สมัคร, สถานะครอบครัว, ข้อมูลคู่สมรส, จำนวนบุตร, อายุบุตร, ทักษะงานหลัก, ทักษะงานแอร์เพิ่มเติม, ประสบการณ์ (ปี), เครื่องมือช่างส่วนตัว, ความสามารถขับรถ, ระบบเกียร์รถยนต์, ใบขับขี่, มีรถยนต์ส่วนตัว, มียานพาหนะส่วนตัว, เงินเดือน/ค่าจ้างที่คาดหวัง, วันที่พร้อมเริ่มงาน (พ.ศ.), ประวัติการทำงานล่าสุด, หมายเหตุเพิ่มเติม, ลิงก์บัตรประชาชน, ลิงก์รูปถ่าย, สถานะการพิจารณา, วันที่นัดสัมภาษณ์, ความเห็นผู้สัมภาษณ์
+
+แยกชื่อ /เบอร์โทร /ที่ทำงาน
+
+เพิ่มลำดับบุตร ชาย/หญิง อายุ
+
+รูปที่สอง
+
+เมื่อเลือก ทักษะงาน ให้เด้งเปิดช่อง ตามลักษณะงานตามที่เลือก ให้ครบคลุ่มงานที่เลือก
+
+รูปที่สาม
+
+ให้แยก ข้อมูลรถยนต/มอเตอร์ไซค
+
+...
+
+ข้อมูลผ่านงาน
+
+เพิ่มประสบการณ์สถานที่ทำงานก่อนหน้า ตามลำดับ ปี ชื่อร้าน อายุงาน เงินเดือน ตำแหน่งงาน
+
+...
+
+ข้อมูลการศึกษา เพิ่มให้ด้วย
+
+ข้อมูลใบรองรับ ใบเซอร์ผ่านงาน/ใบรับรองช่างจากหน่วยงานรัฐ
+
+ให้เรียงหัวข้อตามความสำคัญด้วย
+
+ข้อมูล
+
+อัปเดตหน้าเว็บฟอร์มสมัครงาน (apply.html) และโค้ด Google Apps Script (Code.gs) ให้ครบทุกข้อตามคำขอและทั้ง 3 ภาพล่าสุดแล้วครับ โดยเรียงลำดับหัวข้อใหม่ตามความสำคัญของการคัดกรองช่างเทคนิคของ Purong Air Service (เพื่อนแอร์ เซอร์วิส)
+
+ลำดับหัวข้อใหม่ตามความสำคัญ
+ข้อมูลส่วนตัวและตำแหน่งที่สมัคร (ชื่อ-นามสกุล, ชื่อเล่น, วันเกิด พ.ศ. + คำนวณอายุอัตโนมัติ, เลขบัตรประชาชน 13 หลักมีขีด, เบอร์โทร 10 หลักมีขีด, Line ID, ที่อยู่)
+
+ทักษะงานและรายละเอียดตามงานที่เลือก (เลือกแล้วเด้งเปิดช่องกรอกรายละเอียดเฉพาะงานนั้น ๆ)
+
+ข้อมูลการศึกษา
+
+ข้อมูลใบรับรอง / ใบเซอร์ผ่านงาน / ใบรับรองช่างจากหน่วยงานรัฐ
+
+ประสบการณ์สถานที่ทำงานก่อนหน้า (เพิ่ม/ลบได้หลายแถว: ลำดับ, ปี, ชื่อร้าน/บริษัท, อายุงาน, เงินเดือน, ตำแหน่งงาน)
+
+สถานะครอบครัวและข้อมูลบุตร (แยกชื่อคู่สมรส / เบอร์โทรคู่สมรส / ที่ทำงานคู่สมรส + สร้างแถวบุตรตามจำนวน: ลำดับ, เพศ ชาย/หญิง, อายุ)
+
+การขับขี่และยานพาหนะ (แยกหมวดรถยนต์ กับ รถจักรยานยนต์ ชัดเจน)
+
+ค่าจ้าง การเริ่มงาน และหมายเหตุ
+
+แนบเอกสารประกอบ (บัตรประชาชน, รูปถ่ายผู้สมัคร, ใบรับรอง/ใบเซอร์)
+
+โค้ดหน้าเว็บฟอร์มฉบับอัปเดต (apply.html)
+HTML
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สมัครงานช่างเทคนิค | Purong Air Service</title>
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --card: #ffffff;
+      --primary: #0f5298;
+      --primary-hover: #0b3d73;
+      --text: #172536;
+      --muted: #5b6d82;
+      --border: #d5e0ec;
+      --ok-bg: #e7f6ec;
+      --ok-text: #166534;
+      --err-bg: #fdecec;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 14px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 82, 152, 0.08);
+    }
+    .header {
+      background: linear-gradient(135deg, #0f5298, #1d78c1);
+      color: #fff;
+      padding: 24px;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    .header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    form { padding: 24px; display: grid; gap: 16px; }
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 6px;
+      margin-top: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input[readonly] { background: #f4f7fa; color: var(--primary); font-weight: 600; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 82, 152, 0.22);
+      border-color: var(--primary);
+    }
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafcff;
+    }
+    .check-grid label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .check-grid input { width: auto; margin: 0; }
+    .dynamic-panel {
+      display: none;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f9fbfe;
+    }
+    .dynamic-panel.show { display: grid; }
+    .panel-title { font-weight: 700; color: var(--primary); font-size: 0.93rem; }
+    .repeat-list { display: grid; gap: 10px; }
+    .repeat-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fbfdff;
+      display: grid;
+      gap: 10px;
+    }
+    .repeat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary);
+    }
+    .btn-secondary {
+      background: #eaf2fa;
+      color: var(--primary);
+      border: 1px solid #b8cfe8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .btn-remove {
+      background: #fdecec;
+      color: #991b1b;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-submit:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+    .status {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+    .status.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .status.err { display: block; background: var(--err-bg); color: var(--err-text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>ใบสมัครงานช่างเทคนิค / ช่างแอร์บ้าน</h1>
+      <p>Purong Air Service (เพื่อนแอร์ เซอร์วิส)</p>
+    </div>
+
+    <form id="jobForm">
+      
+      <div class="section-title">1. ข้อมูลส่วนตัวและตำแหน่งที่สมัคร</div>
+      <div class="grid-3">
+        <div>
+          <label for="position">ตำแหน่งที่สมัคร *</label>
+          <select id="position" name="position" required>
+            <option value="">-- เลือกตำแหน่ง --</option>
+            <option value="ช่างแอร์ประจำ">ช่างแอร์ประจำ</option>
+            <option value="ผู้ช่วยช่างแอร์">ผู้ช่วยช่างแอร์</option>
+          </select>
+        </div>
+        <div>
+          <label for="fullName">ชื่อ-นามสกุล *</label>
+          <input id="fullName" name="fullName" required />
+        </div>
+        <div>
+          <label for="nickname">ชื่อเล่น</label>
+          <input id="nickname" name="nickname" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="dobThai">วัน/เดือน/ปีเกิด (พ.ศ.) *</label>
+          <input id="dobThai" name="dobThai" placeholder="วว/ดด/พศ เช่น 15/05/2538" maxlength="10" required />
+          <div class="hint">กรอกเป็น พ.ศ. คำนวณอายุให้อัตโนมัติ</div>
+        </div>
+        <div>
+          <label for="ageText">อายุปัจจุบัน</label>
+          <input id="ageText" name="ageText" readonly placeholder="คำนวณอัตโนมัติ" />
+        </div>
+        <div>
+          <label for="citizenId">เลขบัตรประชาชน (13 หลัก) *</label>
+          <input id="citizenId" name="citizenId" placeholder="1-2345-67890-12-3" maxlength="17" required />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="phone">เบอร์โทรศัพท์ (10 หลัก) *</label>
+          <input id="phone" name="phone" type="tel" placeholder="081-234-5678" maxlength="12" required />
+        </div>
+        <div>
+          <label for="lineId">Line ID</label>
+          <input id="lineId" name="lineId" />
+        </div>
+      </div>
+
+      <div>
+        <label for="address">ที่อยู่ปัจจุบัน *</label>
+        <textarea id="address" name="address" rows="2" required></textarea>
+      </div>
+
+      
+      <div class="section-title">2. ทักษะงานและรายละเอียดตามงานที่เลือก</div>
+      <div>
+        <label>เลือกทักษะงานหลัก (ระบบจะเปิดช่องกรอกรายละเอียดตามที่เลือก)</label>
+        <div class="check-grid" id="coreSkills">
+          <label><input type="checkbox" value="งานแอร์" data-panel="panelAir" /> งานแอร์</label>
+          <label><input type="checkbox" value="งานระบบไฟ" data-panel="panelElectric" /> งานระบบไฟ</label>
+          <label><input type="checkbox" value="งานระบบเน็ตเวิร์ก" data-panel="panelNetwork" /> งานระบบเน็ตเวิร์ก</label>
+          <label><input type="checkbox" value="งานระบบกล้องวงจรปิด" data-panel="panelCctv" /> งานระบบกล้องวงจรปิด</label>
+        </div>
+      </div>
+
+      <div id="panelAir" class="dynamic-panel">
+        <div class="panel-title">รายละเอียดงานแอร์</div>
+        <div class="check-grid" id="airSkills">
+          <label><input type="checkbox" value="ล้างแอร์" /> ล้างแอร์</label>
+          <label><input type="checkbox" value="ติดตั้งใหม่" /> ติดตั้งใหม่</label>
+          <label><input type="checkbox" value="ซ่อม/ตรวจเช็ก" /> ซ่อม/ตรวจเช็ก</label>
+          <label><input type="checkbox" value="เติมน้ำยา" /> เติมน้ำยา</label>
+          <label><input type="checkbox" value="ย้ายแอร์" /> ย้ายแอร์</label>
+          <label><input type="checkbox" value="เดินท่อ/ระบบไฟแอร์" /> เดินท่อ/ระบบไฟแอร์</label>
+        </div>
+        <input id="airDetail" placeholder="ระบุรุ่น/ระบบที่ถนัด เช่น Inverter, VRF, แขวน, ฝังฝ้า" />
+      </div>
+
+      <div id="panelElectric" class="dynamic-panel">
+        <div class="panel-title">รายละเอียดงานระบบไฟ</div>
+        <input id="electricDetail" placeholder="เช่น เดินสายไฟบ้าน, ตู้คอนซูมเมอร์, เบรกเกอร์, กราวด์, งาน 3 เฟส" />
+      </div>
+
+      <div id="panelNetwork" class="dynamic-panel">
+        <div class="panel-title">รายละเอียดงานระบบเน็ตเวิร์ก</div>
+        <input id="networkDetail" placeholder="เช่น เดินสาย LAN/Fiber, เข้าหัว RJ45, ตั้งค่า Router/Access Point/VLAN" />
+      </div>
+
+      <div id="panelCctv" class="dynamic-panel">
+        <div class="panel-title">รายละเอียดงานระบบกล้องวงจรปิด</div>
+        <input id="cctvDetail" placeholder="เช่น ติดตั้ง IP/Analog Camera, ตั้งค่า NVR/DVR, ดูผ่านมือถือ, เดินสาย" />
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="experience">ประสบการณ์รวม (ปี)</label>
+          <input id="experience" name="experience" type="number" min="0" step="0.5" placeholder="เช่น 3" />
+        </div>
+        <div>
+          <label for="tools">เครื่องมือช่างส่วนตัว</label>
+          <select id="tools" name="tools">
+            <option value="มีครบ">มีครบ</option>
+            <option value="มีบางส่วน">มีบางส่วน</option>
+            <option value="ไม่มี">ไม่มี</option>
+          </select>
+        </div>
+      </div>
+
+      
+      <div class="section-title">3. ข้อมูลการศึกษา</div>
+      <div class="grid-3">
+        <div>
+          <label for="educationLevel">วุฒิการศึกษาสูงสุด</label>
+          <select id="educationLevel">
+            <option value="">-- เลือกวุฒิ --</option>
+            <option value="ประถมศึกษา">ประถมศึกษา</option>
+            <option value="มัธยมศึกษาตอนต้น">มัธยมศึกษาตอนต้น</option>
+            <option value="มัธยมศึกษาตอนปลาย / ปวช.">มัธยมศึกษาตอนปลาย / ปวช.</option>
+            <option value="ปวส.">ปวส.</option>
+            <option value="ปริญญาตรีขึ้นไป">ปริญญาตรีขึ้นไป</option>
+          </select>
+        </div>
+        <div>
+          <label for="schoolName">สถานศึกษา</label>
+          <input id="schoolName" placeholder="เช่น วิทยาลัยเทคนิค..." />
+        </div>
+        <div>
+          <label for="major">สาขาวิชา / ปีที่จบ</label>
+          <input id="major" placeholder="เช่น ช่างไฟฟ้ากำลัง / 2562" />
+        </div>
+      </div>
+
+      
+      <div class="section-title">4. ข้อมูลใบรับรอง / ใบเซอร์ผ่านงาน / ใบรับรองจากหน่วยงานรัฐ</div>
+      <div class="grid-2">
+        <div>
+          <label for="govCert">ใบรับรองช่างจากหน่วยงานรัฐ (เช่น กรมพัฒนาฝีมือแรงงาน)</label>
+          <input id="govCert" placeholder="ระบุชื่อใบรับรอง / เลขที่ / ปีที่ออก" />
+        </div>
+        <div>
+          <label for="workCerts">ใบเซอร์ผ่านงาน / การอบรมเฉพาะทาง</label>
+          <input id="workCerts" placeholder="เช่น อบรมแอร์ Inverter, มาตรฐานความปลอดภัยไฟฟ้า" />
+        </div>
+      </div>
+
+      
+      <div class="section-title">5. ประสบการณ์สถานที่ทำงานก่อนหน้า</div>
+      <div id="workHistoryList" class="repeat-list"></div>
+      <button type="button" class="btn-secondary" id="addWorkBtn">+ เพิ่มประวัติสถานที่ทำงาน</button>
+
+      
+      <div class="section-title">6. สถานะครอบครัวและข้อมูลบุตร</div>
+      <div class="grid-2">
+        <div>
+          <label for="maritalStatus">สถานะครอบครัว *</label>
+          <select id="maritalStatus" required>
+            <option value="โสด">โสด</option>
+            <option value="สมรส">สมรส</option>
+            <option value="หย่าร้าง / หม้าย">หย่าร้าง / หม้าย</option>
+          </select>
+        </div>
+        <div>
+          <label for="childrenCount">จำนวนบุตร (คน)</label>
+          <input id="childrenCount" type="number" min="0" max="10" value="0" />
+        </div>
+      </div>
+
+      <div id="spouseBox" class="dynamic-panel">
+        <div class="panel-title">ข้อมูลคู่สมรส</div>
+        <div class="grid-3">
+          <div>
+            <label for="spouseName">ชื่อคู่สมรส</label>
+            <input id="spouseName" placeholder="ชื่อ-นามสกุล" />
+          </div>
+          <div>
+            <label for="spousePhone">เบอร์โทรคู่สมรส</label>
+            <input id="spousePhone" type="tel" maxlength="12" placeholder="08x-xxx-xxxx" />
+          </div>
+          <div>
+            <label for="spouseWork">ที่ทำงาน / อาชีพคู่สมรส</label>
+            <input id="spouseWork" placeholder="เช่น ค้าขาย / บริษัท..." />
+          </div>
+        </div>
+      </div>
+
+      <div id="childrenList" class="repeat-list"></div>
+
+      
+      <div class="section-title">7. การขับขี่และยานพาหนะ (แยกหมวดรถยนต์ / รถจักรยานยนต์)</div>
+      <div class="grid-2">
+        <div class="repeat-item">
+          <div class="panel-title">รถยนต์</div>
+          <label><input type="checkbox" id="canDriveCar" /> ขับรถยนต์ได้</label>
+          <div>
+            <label for="carGear">ระบบเกียร์ที่ขับได้</label>
+            <select id="carGear">
+              <option value="ขับไม่ได้">ขับไม่ได้</option>
+              <option value="เกียร์ออโต้ (AT)">เกียร์ออโต้ (AT)</option>
+              <option value="เกียร์ธรรมดา (MT)">เกียร์ธรรมดา (MT)</option>
+              <option value="ได้ทั้งออโต้และธรรมดา">ได้ทั้งออโต้และธรรมดา</option>
+            </select>
+          </div>
+          <div>
+            <label for="carLicense">ใบขับขี่รถยนต์</label>
+            <select id="carLicense">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+          <div>
+            <label for="hasCar">มีรถยนต์ส่วนตัวหรือไม่</label>
+            <select id="hasCar">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="repeat-item">
+          <div class="panel-title">รถจักรยานยนต์</div>
+          <label><input type="checkbox" id="canDriveMoto" /> ขับรถจักรยานยนต์ได้</label>
+          <div>
+            <label for="motoLicense">ใบขับขี่รถจักรยานยนต์</label>
+            <select id="motoLicense">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+          <div>
+            <label for="hasMoto">มีรถจักรยานยนต์ส่วนตัวหรือไม่</label>
+            <select id="hasMoto">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="section-title">8. ค่าจ้าง การเริ่มงาน และหมายเหตุ</div>
+      <div class="grid-2">
+        <div>
+          <label for="salary">เงินเดือน/ค่าจ้างที่คาดหวัง</label>
+          <input id="salary" placeholder="เช่น 15,000 บาท/เดือน หรือ 500/วัน" />
+        </div>
+        <div>
+          <label for="startDateThai">วันที่พร้อมเริ่มงาน (พ.ศ.)</label>
+          <input id="startDateThai" placeholder="วว/ดด/พศ เช่น 05/01/2570" maxlength="10" />
+        </div>
+      </div>
+      <div>
+        <label for="note">หมายเหตุเพิ่มเติม</label>
+        <textarea id="note" rows="2"></textarea>
+      </div>
+
+      
+      <div class="section-title">9. แนบเอกสารประกอบ</div>
+      <div class="grid-3">
+        <div>
+          <label for="idCardFile">บัตรประชาชน *</label>
+          <input id="idCardFile" type="file" accept="image/*,.pdf" required />
+        </div>
+        <div>
+          <label for="photoFile">รูปถ่ายผู้สมัคร *</label>
+          <input id="photoFile" type="file" accept="image/*" required />
+        </div>
+        <div>
+          <label for="certFile">ใบรับรอง / ใบเซอร์ (ถ้ามี)</label>
+          <input id="certFile" type="file" accept="image/*,.pdf" />
+        </div>
+      </div>
+      <div class="hint">แนะนำขนาดไฟล์ละไม่เกิน 3 MB</div>
+
+      <button id="submitBtn" class="btn-submit" type="submit">ส่งใบสมัครงาน</button>
+      <div id="statusBox" class="status" role="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwChNICAV_meJWpoRD9tDsILg4hiUamPtd2zEGYa7lej0taoJJ7k4ceORT0uId790c-Hg/exec";
+
+    const form = document.getElementById("jobForm");
+    const dobThaiInput = document.getElementById("dobThai");
+    const startDateThaiInput = document.getElementById("startDateThai");
+    const ageTextInput = document.getElementById("ageText");
+    const phoneInput = document.getElementById("phone");
+    const spousePhoneInput = document.getElementById("spousePhone");
+    const citizenInput = document.getElementById("citizenId");
+    const maritalSelect = document.getElementById("maritalStatus");
+    const spouseBox = document.getElementById("spouseBox");
+    const childrenCountInput = document.getElementById("childrenCount");
+    const childrenList = document.getElementById("childrenList");
+    const workHistoryList = document.getElementById("workHistoryList");
+    const addWorkBtn = document.getElementById("addWorkBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    function formatDateSlash(el) {
+      const digits = el.value.replace(/\D/g, "").slice(0, 8);
+      if (digits.length > 4) el.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      else if (digits.length > 2) el.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      else el.value = digits;
+    }
+
+    function calculateAgeFromThaiDate(str) {
+      const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+      if (!match) return "";
+      const day = Number(match[1]);
+      const month = Number(match[2]);
+      let year = Number(match[3]);
+      if (year > 2400) year -= 543;
+      const birth = new Date(year, month - 1, day);
+      if (Number.isNaN(birth.getTime())) return "";
+      const now = new Date();
+      let years = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth() - birth.getMonth();
+      let days = now.getDate() - birth.getDate();
+      if (days < 0) {
+        months -= 1;
+        days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      return years < 0 ? "" : `${years} ปี ${months} เดือน ${days} วัน`;
+    }
+
+    function formatPhone(el) {
+      const d = el.value.replace(/\D/g, "").slice(0, 10);
+      if (d.length > 6) el.value = `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+      else if (d.length > 3) el.value = `${d.slice(0, 3)}-${d.slice(3)}`;
+      else el.value = d;
+    }
+
+    function formatCitizenId(el) {
+      const d = el.value.replace(/\D/g, "").slice(0, 13);
+      const parts = [];
+      if (d.length > 0) parts.push(d.slice(0, 1));
+      if (d.length > 1) parts.push(d.slice(1, 5));
+      if (d.length > 5) parts.push(d.slice(5, 10));
+      if (d.length > 10) parts.push(d.slice(10, 12));
+      if (d.length > 12) parts.push(d.slice(12, 13));
+      el.value = parts.join("-");
+    }
+
+    document.querySelectorAll("#coreSkills input[type='checkbox']").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const panel = document.getElementById(cb.dataset.panel);
+        if (panel) panel.classList.toggle("show", cb.checked);
+      });
+    });
+
+    function toggleSpouseBox() {
+      const show = maritalSelect.value === "สมรส" || maritalSelect.value === "หย่าร้าง / หม้าย";
+      spouseBox.classList.toggle("show", show);
+    }
+
+    function renderChildrenRows() {
+      const count = Math.max(0, Math.min(10, Number(childrenCountInput.value) || 0));
+      const existing = Array.from(childrenList.querySelectorAll(".repeat-item")).map((row) => ({
+        gender: row.querySelector(".child-gender")?.value || "ชาย",
+        age: row.querySelector(".child-age")?.value || ""
+      }));
+      childrenList.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const prev = existing[i] || { gender: "ชาย", age: "" };
+        const div = document.createElement("div");
+        div.className = "repeat-item";
+        div.innerHTML = `
+          <div class="repeat-head"><span>บุตรลำดับที่ ${i + 1}</span></div>
+          <div class="grid-2">
+            <div>
+              <label>เพศ</label>
+              <select class="child-gender">
+                <option value="ชาย" ${prev.gender === "ชาย" ? "selected" : ""}>ชาย</option>
+                <option value="หญิง" ${prev.gender === "หญิง" ? "selected" : ""}>หญิง</option>
+              </select>
+            </div>
+            <div>
+              <label>อายุ (ปี/เดือน)</label>
+              <input class="child-age" value="${prev.age}" placeholder="เช่น 5 ขวบ" />
+            </div>
+          </div>
+        `;
+        childrenList.appendChild(div);
+      }
+    }
+
+    function addWorkRow(defaultIndex) {
+      const idx = defaultIndex || workHistoryList.children.length + 1;
+      const div = document.createElement("div");
+      div.className = "repeat-item";
+      div.innerHTML = `
+        <div class="repeat-head">
+          <span class="work-order">สถานที่ทำงานลำดับที่ ${idx}</span>
+          ${workHistoryList.children.length > 0 ? '<button type="button" class="btn-remove">ลบ</button>' : ""}
+        </div>
+        <div class="grid-4">
+          <div>
+            <label>ปี (พ.ศ.)</label>
+            <input class="work-year" placeholder="เช่น 2565-2568" />
+          </div>
+          <div>
+            <label>ชื่อร้าน / บริษัท</label>
+            <input class="work-shop" placeholder="ชื่อสถานที่ทำงาน" />
+          </div>
+          <div>
+            <label>อายุงาน</label>
+            <input class="work-tenure" placeholder="เช่น 2 ปี 6 เดือน" />
+          </div>
+          <div>
+            <label>เงินเดือน</label>
+            <input class="work-salary" placeholder="เช่น 16,000" />
+          </div>
+        </div>
+        <div>
+          <label>ตำแหน่งงาน</label>
+          <input class="work-role" placeholder="เช่น ช่างแอร์ประจำ / ช่างไฟ" />
+        </div>
+      `;
+      const removeBtn = div.querySelector(".btn-remove");
+      if (removeBtn) {
+        removeBtn.addEventListener("click", () => {
+          div.remove();
+          Array.from(workHistoryList.querySelectorAll(".work-order")).forEach((el, i) => {
+            el.textContent = `สถานที่ทำงานลำดับที่ ${i + 1}`;
+          });
+        });
+      }
+      workHistoryList.appendChild(div);
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = String(reader.result).split(",")[1] || "";
+          resolve({ name: file.name, mimeType: file.type, base64 });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    dobThaiInput.addEventListener("input", () => {
+      formatDateSlash(dobThaiInput);
+      ageTextInput.value = calculateAgeFromThaiDate(dobThaiInput.value);
+    });
+    startDateThaiInput.addEventListener("input", () => formatDateSlash(startDateThaiInput));
+    phoneInput.addEventListener("input", () => formatPhone(phoneInput));
+    spousePhoneInput.addEventListener("input", () => formatPhone(spousePhoneInput));
+    citizenInput.addEventListener("input", () => formatCitizenId(citizenInput));
+    maritalSelect.addEventListener("change", toggleSpouseBox);
+    childrenCountInput.addEventListener("input", renderChildrenRows);
+    addWorkBtn.addEventListener("click", () => addWorkRow());
+
+    toggleSpouseBox();
+    renderChildrenRows();
+    addWorkRow(1);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusBox.className = "status";
+      statusBox.textContent = "";
+
+      if (phoneInput.value.replace(/\D/g, "").length !== 10) {
+        statusBox.className = "status err";
+        statusBox.textContent = "กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก";
+        return;
+      }
+      if (citizenInput.value.replace(/\D/g, "").length !== 13) {
+        statusBox.className = "status err";
+        statusBox.textContent = "กรุณากรอกเลขบัตรประชาชนให้ครบ 13 หลัก";
+        return;
+      }
+
+      const files = [form.idCardFile.files[0], form.photoFile.files[0], form.certFile.files[0]].filter(Boolean);
+      if (files.some((f) => f.size > 3 * 1024 * 1024)) {
+        statusBox.className = "status err";
+        statusBox.textContent = "มีไฟล์แนบขนาดเกิน 3 MB กรุณาเลือกไฟล์ที่เล็กลง";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "กำลังส่งใบสมัครและแนบเอกสาร...";
+
+      try {
+        const [idCardData, photoData, certData] = await Promise.all([
+          readFileAsBase64(form.idCardFile.files[0]),
+          readFileAsBase64(form.photoFile.files[0]),
+          readFileAsBase64(form.certFile.files[0])
+        ]);
+
+        const coreSkills = Array.from(document.querySelectorAll("#coreSkills input:checked")).map((el) => el.value).join(", ");
+        const airSkills = Array.from(document.querySelectorAll("#airSkills input:checked")).map((el) => el.value).join(", ");
+
+        const childrenData = Array.from(childrenList.querySelectorAll(".repeat-item")).map((row, idx) => ({
+          order: idx + 1,
+          gender: row.querySelector(".child-gender").value,
+          age: row.querySelector(".child-age").value.trim()
+        }));
+
+        const workHistory = Array.from(workHistoryList.querySelectorAll(".repeat-item")).map((row, idx) => ({
+          order: idx + 1,
+          year: row.querySelector(".work-year").value.trim(),
+          shop: row.querySelector(".work-shop").value.trim(),
+          tenure: row.querySelector(".work-tenure").value.trim(),
+          salary: row.querySelector(".work-salary").value.trim(),
+          role: row.querySelector(".work-role").value.trim()
+        }));
+
+        const payload = {
+          position: form.position.value,
+          fullName: form.fullName.value.trim(),
+          nickname: form.nickname.value.trim(),
+          dobThai: form.dobThai.value.trim(),
+          ageText: form.ageText.value.trim(),
+          citizenId: form.citizenId.value.trim(),
+          phone: form.phone.value.trim(),
+          lineId: form.lineId.value.trim(),
+          address: form.address.value.trim(),
+          coreSkills,
+          airSkills,
+          airDetail: document.getElementById("airDetail").value.trim(),
+          electricDetail: document.getElementById("electricDetail").value.trim(),
+          networkDetail: document.getElementById("networkDetail").value.trim(),
+          cctvDetail: document.getElementById("cctvDetail").value.trim(),
+          experience: form.experience.value,
+          tools: form.tools.value,
+          educationLevel: document.getElementById("educationLevel").value,
+          schoolName: document.getElementById("schoolName").value.trim(),
+          major: document.getElementById("major").value.trim(),
+          govCert: document.getElementById("govCert").value.trim(),
+          workCerts: document.getElementById("workCerts").value.trim(),
+          workHistory,
+          maritalStatus: form.maritalStatus.value,
+          spouseName: document.getElementById("spouseName").value.trim(),
+          spousePhone: document.getElementById("spousePhone").value.trim(),
+          spouseWork: document.getElementById("spouseWork").value.trim(),
+          childrenCount: Number(form.childrenCount.value) || 0,
+          childrenData,
+          canDriveCar: document.getElementById("canDriveCar").checked ? "ขับได้" : "ขับไม่ได้",
+          carGear: document.getElementById("carGear").value,
+          carLicense: document.getElementById("carLicense").value,
+          hasCar: document.getElementById("hasCar").value,
+          canDriveMoto: document.getElementById("canDriveMoto").checked ? "ขับได้" : "ขับไม่ได้",
+          motoLicense: document.getElementById("motoLicense").value,
+          hasMoto: document.getElementById("hasMoto").value,
+          salary: form.salary.value.trim(),
+          startDateThai: form.startDateThai.value.trim(),
+          note: form.note.value.trim(),
+          idCardFile: idCardData,
+          photoFile: photoData,
+          certFile: certData
+        };
+
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        statusBox.className = "status ok";
+        statusBox.textContent = "ส่งใบสมัครและเอกสารเรียบร้อยแล้วครับ";
+        form.reset();
+        ageTextInput.value = "";
+        document.querySelectorAll(".dynamic-panel").forEach((p) => p.classList.remove("show"));
+        workHistoryList.innerHTML = "";
+        addWorkRow(1);
+        renderChildrenRows();
+        toggleSpouseBox();
+      } catch (err) {
+        statusBox.className = "status err";
+        statusBox.textContent = "ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "ส่งใบสมัครงาน";
+      }
+    });
+  </script>
+</body>
+</html>
+โค้ด Google Apps Script ฝั่งรับข้อมูล (Code.gs)
+อัปเดตให้รองรับข้อมูลบุตรแบบลำดับ/เพศ/อายุ, ประวัติการทำงานแบบหลายรายการ และไฟล์ใบรับรอง/ใบเซอร์เพิ่มเติมครับ:
+
+JavaScript
+const FOLDER_ID = ''; // ใส่ Folder ID ใน Google Drive สำหรับเก็บไฟล์แนบ (ถ้าเว้นว่างจะเก็บที่ Root)
+
+function saveFileToDrive(fileObj, prefix, applicantName) {
+  if (!fileObj || !fileObj.base64) return '';
+  const folder = FOLDER_ID ? DriveApp.getFolderById(FOLDER_ID) : DriveApp.getRootFolder();
+  const bytes = Utilities.base64Decode(fileObj.base64);
+  const blob = Utilities.newBlob(bytes, fileObj.mimeType || 'application/octet-stream', `${prefix}_${applicantName}_${fileObj.name}`);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return file.getUrl();
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('รายการผู้สมัคร');
+  const data = JSON.parse(e.postData.contents);
+  const safeName = (data.fullName || 'applicant').replace(/[\\/:*?"<>|]/g, '_');
+
+  const idCardUrl = saveFileToDrive(data.idCardFile, 'บัตรประชาชน', safeName);
+  const photoUrl = saveFileToDrive(data.photoFile, 'รูปถ่าย', safeName);
+  const certUrl = saveFileToDrive(data.certFile, 'ใบรับรอง', safeName);
+
+  const workText = (data.workHistory || [])
+    .map(w => `${w.order}. [${w.year}] ${w.shop} | ตำแหน่ง: ${w.role} | อายุงาน: ${w.tenure} | เงินเดือน: ${w.salary}`)
+    .join('\n');
+
+  const childrenText = (data.childrenData || [])
+    .map(c => `ลำดับ ${c.order}: ${c.gender} (${c.age || '-'})`)
+    .join(', ');
+
+  sheet.appendRow([
+    new Date(),
+    data.position || '',
+    data.fullName || '',
+    data.nickname || '',
+    data.dobThai || '',
+    data.ageText || '',
+    data.citizenId || '',
+    data.phone || '',
+    data.lineId || '',
+    data.address || '',
+    data.coreSkills || '',
+    data.airSkills || '',
+    data.airDetail || '',
+    data.electricDetail || '',
+    data.networkDetail || '',
+    data.cctvDetail || '',
+    data.experience || '',
+    data.tools || '',
+    data.educationLevel || '',
+    data.schoolName || '',
+    data.major || '',
+    data.govCert || '',
+    data.workCerts || '',
+    workText,
+    data.maritalStatus || '',
+    data.spouseName || '',
+    data.spousePhone || '',
+    data.spouseWork || '',
+    data.childrenCount || 0,
+    childrenText,
+    data.canDriveCar || '',
+    data.carGear || '',
+    data.carLicense || '',
+    data.hasCar || '',
+    data.canDriveMoto || '',
+    data.motoLicense || '',
+    data.hasMoto || '',
+    data.salary || '',
+    data.startDateThai || '',
+    data.note || '',
+    idCardUrl,
+    photoUrl,
+    certUrl,
+    'รอตรวจสอบ',
+    '',
+    ''
+  ]);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+อย่าลืมอัปเดตหัวตารางแถว 1 ในชีต รายการผู้สมัคร ให้ตรงจำนวน 46 คอลัมน์ และกด Deploy → Manage deployments → Edit → New version → Deploy ใน Apps Script อีกครั้งครับ
+
+
+
+รูปที่หนึ่ง
+
+ทำเป็นตัวเลือก เกี่ยวกับที่งานเลือก
+
+รูปที่สอง
+
+เพิ่มตัวเลือกเอกสาร
+
+เพิ่มแนบรูปเอกสาร (ถ้ามี)
+
+รูปที่สาม
+
+ถ้าเลือกหม้าย ไม่ต้องแสดง ข้อมูลคู่สมรส ให้แสดง ข้อมูลบุตรอย่างเดียว
+
+รูปที่สี่
+
+ปรับการ์ดให้ไหม่
+
+รูปที่ห้า
+
+ปรับให้ตามข้อมูลใหม่
+
+ปรับหน้าเว็บฟอร์มสมัครงาน (apply.html) ให้ครบทั้ง 5 จุดตามภาพและคำขอล่าสุดเรียบร้อยแล้วครับ โดยยังคงเชื่อมต่อกับ Google Apps Script Endpoint เดิมของ Purong Air Service (เพื่อนแอร์ เซอร์วิส)
+
+สิ่งที่อัปเดตในรอบนี้
+รูปที่ 1 (ทักษะงาน): เปลี่ยนรายละเอียดของแต่ละงานที่เลือกให้เป็น ตัวเลือก (checkbox/radio) ครบตามหมวดที่เลือก (งานแอร์, งานระบบไฟ, งานระบบเน็ตเวิร์ก, งานระบบกล้องวงจรปิด) พร้อมช่องหมายเหตุเสริมสั้น ๆ
+
+รูปที่ 2 (ใบรับรอง/ใบเซอร์): เพิ่ม ตัวเลือกประเภทเอกสาร (เช่น ใบรับรองช่างจากหน่วยงานรัฐ, ใบเซอร์ผ่านงาน, ใบผ่านการอบรม, ไม่มี) และช่อง แนบรูปเอกสาร (ถ้ามี) รองรับหลายไฟล์
+
+รูปที่ 3 (สถานะครอบครัว): หากเลือก หม้าย จะ ซ่อนข้อมูลคู่สมรสทั้งหมด และแสดงเฉพาะ ข้อมูลบุตร (ส่วน สมรส / หย่าร้าง จะแสดงข้อมูลคู่สมรส + บุตร)
+
+รูปที่ 4 (การ์ดรถยนต์ / รถจักรยานยนต์): ปรับเลย์เอาต์การ์ดใหม่ จัดตำแหน่ง checkbox กับ label ให้อยู่บรรทัดเดียวกันสวยงาม และซิงก์ค่ากับตัวเลือกเกียร์/ใบขับขี่
+
+รูปที่ 5 (แนบเอกสารประกอบ): ปรับช่องอัปโหลดเป็นปุ่มการ์ดที่ดูสะอาด มีแสดงชื่อไฟล์ที่เลือกและปุ่มล้างไฟล์ พร้อมส่งข้อมูลตรงกับ payload ใหม่
+
+โค้ดหน้าเว็บฟอร์มฉบับอัปเดต (apply.html)
+HTML
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สมัครงานช่างเทคนิค | Purong Air Service</title>
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --card: #ffffff;
+      --primary: #0f5298;
+      --primary-hover: #0b3d73;
+      --text: #172536;
+      --muted: #5b6d82;
+      --border: #d5e0ec;
+      --ok-bg: #e7f6ec;
+      --ok-text: #166534;
+      --err-bg: #fdecec;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 14px;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 82, 152, 0.08);
+    }
+    .header {
+      background: linear-gradient(135deg, #0f5298, #1d78c1);
+      color: #fff;
+      padding: 24px;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    .header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    form { padding: 24px; display: grid; gap: 16px; }
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 6px;
+      margin-top: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    label.field-label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input[readonly] { background: #f4f7fa; color: var(--primary); font-weight: 600; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 82, 152, 0.22);
+      border-color: var(--primary);
+    }
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafcff;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .check-item input[type="checkbox"],
+    .check-item input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      flex: 0 0 auto;
+      accent-color: var(--primary);
+    }
+    .dynamic-panel {
+      display: none;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f9fbfe;
+    }
+    .dynamic-panel.show { display: grid; }
+    .panel-title { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+    .repeat-list { display: grid; gap: 10px; }
+    .repeat-item, .vehicle-card {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fbfdff;
+      display: grid;
+      gap: 12px;
+    }
+    .vehicle-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e6eef7;
+      padding-bottom: 8px;
+    }
+    .repeat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary);
+    }
+    .btn-secondary {
+      background: #eaf2fa;
+      color: var(--primary);
+      border: 1px solid #b8cfe8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .btn-remove {
+      background: #fdecec;
+      color: #991b1b;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .upload-card {
+      border: 1.5px dashed #b9cde3;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fafcff;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #eef5fc;
+      color: var(--primary);
+      border: 1px solid #bdd4ec;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .upload-btn:hover { background: #dfeefb; }
+    .file-meta {
+      font-size: 0.83rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .file-input-hidden { display: none; }
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-submit:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+    .status {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+    .status.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .status.err { display: block; background: var(--err-bg); color: var(--err-text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>ใบสมัครงานช่างเทคนิค / ช่างแอร์บ้าน</h1>
+      <p>Purong Air Service (เพื่อนแอร์ เซอร์วิส)</p>
+    </div>
+
+    <form id="jobForm">
+      
+      <div class="section-title">1. ข้อมูลส่วนตัวและตำแหน่งที่สมัคร</div>
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="position">ตำแหน่งที่สมัคร *</label>
+          <select id="position" required>
+            <option value="">-- เลือกตำแหน่ง --</option>
+            <option value="ช่างแอร์ประจำ">ช่างแอร์ประจำ</option>
+            <option value="ผู้ช่วยช่างแอร์">ผู้ช่วยช่างแอร์</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="fullName">ชื่อ-นามสกุล *</label>
+          <input id="fullName" required />
+        </div>
+        <div>
+          <label class="field-label" for="nickname">ชื่อเล่น</label>
+          <input id="nickname" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="dobThai">วัน/เดือน/ปีเกิด (พ.ศ.) *</label>
+          <input id="dobThai" placeholder="วว/ดด/พศ เช่น 15/05/2538" maxlength="10" required />
+          <div class="hint">กรอกเป็น พ.ศ. คำนวณอายุให้อัตโนมัติ</div>
+        </div>
+        <div>
+          <label class="field-label" for="ageText">อายุปัจจุบัน</label>
+          <input id="ageText" readonly placeholder="คำนวณอัตโนมัติ" />
+        </div>
+        <div>
+          <label class="field-label" for="citizenId">เลขบัตรประชาชน (13 หลัก) *</label>
+          <input id="citizenId" placeholder="1-2345-67890-12-3" maxlength="17" required />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="phone">เบอร์โทรศัพท์ (10 หลัก) *</label>
+          <input id="phone" type="tel" placeholder="081-234-5678" maxlength="12" required />
+        </div>
+        <div>
+          <label class="field-label" for="lineId">Line ID</label>
+          <input id="lineId" />
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="address">ที่อยู่ปัจจุบัน *</label>
+        <textarea id="address" rows="2" required></textarea>
+      </div>
+
+      
+      <div class="section-title">2. ทักษะงานและตัวเลือกตามงานที่เลือก</div>
+      <div>
+        <label class="field-label">เลือกทักษะงานหลัก (ระบบจะเปิดตัวเลือกเฉพาะงานที่เลือก)</label>
+        <div class="check-grid" id="coreSkills">
+          <label class="check-item"><input type="checkbox" value="งานแอร์" data-panel="panelAir" /> งานแอร์</label>
+          <label class="check-item"><input type="checkbox" value="งานระบบไฟ" data-panel="panelElectric" /> งานระบบไฟ</label>
+          <label class="check-item"><input type="checkbox" value="งานระบบเน็ตเวิร์ก" data-panel="panelNetwork" /> งานระบบเน็ตเวิร์ก</label>
+          <label class="check-item"><input type="checkbox" value="งานระบบกล้องวงจรปิด" data-panel="panelCctv" /> งานระบบกล้องวงจรปิด</label>
+        </div>
+      </div>
+
+      <div id="panelAir" class="dynamic-panel">
+        <div class="panel-title">ตัวเลือกงานแอร์</div>
+        <div class="check-grid" id="airSkills">
+          <label class="check-item"><input type="checkbox" value="ล้างแอร์" /> ล้างแอร์</label>
+          <label class="check-item"><input type="checkbox" value="ติดตั้งใหม่" /> ติดตั้งใหม่</label>
+          <label class="check-item"><input type="checkbox" value="ซ่อม/ตรวจเช็ก" /> ซ่อม/ตรวจเช็ก</label>
+          <label class="check-item"><input type="checkbox" value="เติมน้ำยา" /> เติมน้ำยา</label>
+          <label class="check-item"><input type="checkbox" value="ย้ายแอร์" /> ย้ายแอร์</label>
+          <label class="check-item"><input type="checkbox" value="เดินท่อ/ระบบไฟแอร์" /> เดินท่อ/ระบบไฟแอร์</label>
+          <label class="check-item"><input type="checkbox" value="งาน Inverter / VRF" /> งาน Inverter / VRF</label>
+        </div>
+      </div>
+
+      <div id="panelElectric" class="dynamic-panel">
+        <div class="panel-title">ตัวเลือกงานระบบไฟ</div>
+        <div class="check-grid" id="electricSkills">
+          <label class="check-item"><input type="checkbox" value="เดินสายไฟบ้าน" /> เดินสายไฟบ้าน</label>
+          <label class="check-item"><input type="checkbox" value="ติดตั้งตู้คอนซูมเมอร์/เบรกเกอร์" /> ติดตั้งตู้คอนซูมเมอร์/เบรกเกอร์</label>
+          <label class="check-item"><input type="checkbox" value="ทำระบบกราวด์" /> ทำระบบกราวด์</label>
+          <label class="check-item"><input type="checkbox" value="ติดตั้งโคมไฟ/ปลั๊ก/สวิตช์" /> ติดตั้งโคมไฟ/ปลั๊ก/สวิตช์</label>
+          <label class="check-item"><input type="checkbox" value="งานระบบไฟ 3 เฟส" /> งานระบบไฟ 3 เฟส</label>
+          <label class="check-item"><input type="checkbox" value="ตรวจเช็ก/ซ่อมไฟรั่วไฟตก" /> ตรวจเช็ก/ซ่อมไฟรั่วไฟตก</label>
+        </div>
+      </div>
+
+      <div id="panelNetwork" class="dynamic-panel">
+        <div class="panel-title">ตัวเลือกงานระบบเน็ตเวิร์ก</div>
+        <div class="check-grid" id="networkSkills">
+          <label class="check-item"><input type="checkbox" value="เดินสาย LAN / ร้อยท่อ" /> เดินสาย LAN / ร้อยท่อ</label>
+          <label class="check-item"><input type="checkbox" value="เข้าหัว RJ45 / เทสต์สาย" /> เข้าหัว RJ45 / เทสต์สาย</label>
+          <label class="check-item"><input type="checkbox" value="เดินสาย Fiber Optic" /> เดินสาย Fiber Optic</label>
+          <label class="check-item"><input type="checkbox" value="ตั้งค่า Router / Access Point" /> ตั้งค่า Router / Access Point</label>
+          <label class="check-item"><input type="checkbox" value="ตั้งค่า Switch / VLAN / Mesh" /> ตั้งค่า Switch / VLAN / Mesh</label>
+        </div>
+      </div>
+
+      <div id="panelCctv" class="dynamic-panel">
+        <div class="panel-title">ตัวเลือกงานระบบกล้องวงจรปิด</div>
+        <div class="check-grid" id="cctvSkills">
+          <label class="check-item"><input type="checkbox" value="ติดตั้งกล้อง IP Camera" /> ติดตั้งกล้อง IP Camera</label>
+          <label class="check-item"><input type="checkbox" value="ติดตั้งกล้อง Analog / HD" /> ติดตั้งกล้อง Analog / HD</label>
+          <label class="check-item"><input type="checkbox" value="เดินสายสัญญาณ/สายไฟกล้อง" /> เดินสายสัญญาณ/สายไฟกล้อง</label>
+          <label class="check-item"><input type="checkbox" value="ตั้งค่า NVR / DVR / บันทึกภาพ" /> ตั้งค่า NVR / DVR / บันทึกภาพ</label>
+          <label class="check-item"><input type="checkbox" value="ตั้งค่าดูออนไลน์ผ่านมือถือ" /> ตั้งค่าดูออนไลน์ผ่านมือถือ</label>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="experience">ประสบการณ์รวม (ปี)</label>
+          <input id="experience" type="number" min="0" step="0.5" placeholder="เช่น 3" />
+        </div>
+        <div>
+          <label class="field-label" for="tools">เครื่องมือช่างส่วนตัว</label>
+          <select id="tools">
+            <option value="มีครบ">มีครบ</option>
+            <option value="มีบางส่วน">มีบางส่วน</option>
+            <option value="ไม่มี">ไม่มี</option>
+          </select>
+        </div>
+      </div>
+
+      
+      <div class="section-title">3. ข้อมูลการศึกษา</div>
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="educationLevel">วุฒิการศึกษาสูงสุด</label>
+          <select id="educationLevel">
+            <option value="">-- เลือกวุฒิ --</option>
+            <option value="ประถมศึกษา">ประถมศึกษา</option>
+            <option value="มัธยมศึกษาตอนต้น">มัธยมศึกษาตอนต้น</option>
+            <option value="มัธยมศึกษาตอนปลาย / ปวช.">มัธยมศึกษาตอนปลาย / ปวช.</option>
+            <option value="ปวส.">ปวส.</option>
+            <option value="ปริญญาตรีขึ้นไป">ปริญญาตรีขึ้นไป</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="schoolName">สถานศึกษา</label>
+          <input id="schoolName" placeholder="เช่น วิทยาลัยเทคนิค..." />
+        </div>
+        <div>
+          <label class="field-label" for="major">สาขาวิชา / ปีที่จบ</label>
+          <input id="major" placeholder="เช่น ช่างไฟฟ้ากำลัง / 2562" />
+        </div>
+      </div>
+
+      
+      <div class="section-title">4. ข้อมูลใบรับรอง / ใบเซอร์ผ่านงาน / ใบรับรองจากหน่วยงานรัฐ</div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">ประเภทเอกสารรับรองที่มี</label>
+          <div class="check-grid" id="certTypes">
+            <label class="check-item"><input type="checkbox" value="ใบรับรองช่างจากหน่วยงานรัฐ" /> ใบรับรองจากหน่วยงานรัฐ</label>
+            <label class="check-item"><input type="checkbox" value="ใบเซอร์ผ่านงาน" /> ใบเซอร์ผ่านงาน</label>
+            <label class="check-item"><input type="checkbox" value="ใบผ่านการอบรมเฉพาะทาง" /> ใบผ่านการอบรม</label>
+            <label class="check-item"><input type="checkbox" value="ไม่มี" /> ไม่มี</label>
+          </div>
+        </div>
+        <div class="upload-card">
+          <label class="field-label" style="margin:0;">แนบรูปเอกสารรับรอง / ใบเซอร์ (ถ้ามี)</label>
+          <label class="upload-btn" for="certDocsFile">เลือกรูปเอกสาร</label>
+          <input id="certDocsFile" class="file-input-hidden" type="file" accept="image/*,.pdf" multiple />
+          <div id="certDocsName" class="file-meta">ยังไม่ได้เลือกไฟล์ (รองรับหลายไฟล์)</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="govCert">รายละเอียดใบรับรองจากหน่วยงานรัฐ</label>
+          <input id="govCert" placeholder="ระบุชื่อใบรับรอง / เลขที่ / ปีที่ออก" />
+        </div>
+        <div>
+          <label class="field-label" for="workCerts">รายละเอียดใบเซอร์ / การอบรม</label>
+          <input id="workCerts" placeholder="เช่น อบรมแอร์ Inverter, มาตรฐานความปลอดภัยไฟฟ้า" />
+        </div>
+      </div>
+
+      
+      <div class="section-title">5. ประสบการณ์สถานที่ทำงานก่อนหน้า</div>
+      <div id="workHistoryList" class="repeat-list"></div>
+      <button type="button" class="btn-secondary" id="addWorkBtn">+ เพิ่มประวัติสถานที่ทำงาน</button>
+
+      
+      <div class="section-title">6. สถานะครอบครัวและข้อมูลบุตร</div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="maritalStatus">สถานะครอบครัว *</label>
+          <select id="maritalStatus" required>
+            <option value="โสด">โสด</option>
+            <option value="สมรส">สมรส</option>
+            <option value="หย่าร้าง">หย่าร้าง</option>
+            <option value="หม้าย">หม้าย</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="childrenCount">จำนวนบุตร (คน)</label>
+          <input id="childrenCount" type="number" min="0" max="10" value="0" />
+        </div>
+      </div>
+
+      <div id="spouseBox" class="dynamic-panel">
+        <div class="panel-title">ข้อมูลคู่สมรส</div>
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="spouseName">ชื่อคู่สมรส</label>
+            <input id="spouseName" placeholder="ชื่อ-นามสกุล" />
+          </div>
+          <div>
+            <label class="field-label" for="spousePhone">เบอร์โทรคู่สมรส</label>
+            <input id="spousePhone" type="tel" maxlength="12" placeholder="08x-xxx-xxxx" />
+          </div>
+          <div>
+            <label class="field-label" for="spouseWork">ที่ทำงาน / อาชีพคู่สมรส</label>
+            <input id="spouseWork" placeholder="เช่น ค้าขาย / บริษัท..." />
+          </div>
+        </div>
+      </div>
+
+      <div id="childrenList" class="repeat-list"></div>
+
+      
+      <div class="section-title">7. การขับขี่และยานพาหนะ (แยกหมวดรถยนต์ / รถจักรยานยนต์)</div>
+      <div class="grid-2">
+        <div class="vehicle-card">
+          <div class="vehicle-head">
+            <span class="panel-title">รถยนต์</span>
+            <label class="check-item"><input type="checkbox" id="canDriveCar" /> ขับรถยนต์ได้</label>
+          </div>
+          <div>
+            <label class="field-label" for="carGear">ระบบเกียร์ที่ขับได้</label>
+            <select id="carGear">
+              <option value="ขับไม่ได้">ขับไม่ได้</option>
+              <option value="เกียร์ออโต้ (AT)">เกียร์ออโต้ (AT)</option>
+              <option value="เกียร์ธรรมดา (MT)">เกียร์ธรรมดา (MT)</option>
+              <option value="ได้ทั้งออโต้และธรรมดา">ได้ทั้งออโต้และธรรมดา</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="carLicense">ใบขับขี่รถยนต์</label>
+            <select id="carLicense">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="hasCar">มีรถยนต์ส่วนตัวหรือไม่</label>
+            <select id="hasCar">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="vehicle-card">
+          <div class="vehicle-head">
+            <span class="panel-title">รถจักรยานยนต์</span>
+            <label class="check-item"><input type="checkbox" id="canDriveMoto" /> ขับรถจักรยานยนต์ได้</label>
+          </div>
+          <div>
+            <label class="field-label" for="motoLicense">ใบขับขี่รถจักรยานยนต์</label>
+            <select id="motoLicense">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="hasMoto">มีรถจักรยานยนต์ส่วนตัวหรือไม่</label>
+            <select id="hasMoto">
+              <option value="ไม่มี">ไม่มี</option>
+              <option value="มี">มี</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="section-title">8. ค่าจ้าง การเริ่มงาน และหมายเหตุ</div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="salary">เงินเดือน/ค่าจ้างที่คาดหวัง</label>
+          <input id="salary" placeholder="เช่น 15,000 บาท/เดือน หรือ 500/วัน" />
+        </div>
+        <div>
+          <label class="field-label" for="startDateThai">วันที่พร้อมเริ่มงาน (พ.ศ.)</label>
+          <input id="startDateThai" placeholder="วว/ดด/พศ เช่น 05/01/2570" maxlength="10" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="note">หมายเหตุเพิ่มเติม</label>
+        <textarea id="note" rows="2"></textarea>
+      </div>
+
+      
+      <div class="section-title">9. แนบเอกสารประกอบ</div>
+      <div class="grid-3">
+        <div class="upload-card">
+          <label class="field-label" style="margin:0;">บัตรประชาชน *</label>
+          <label class="upload-btn" for="idCardFile">เลือกไฟล์</label>
+          <input id="idCardFile" class="file-input-hidden" type="file" accept="image/*,.pdf" required />
+          <div id="idCardName" class="file-meta">ไม่ได้เลือกไฟล์ใด</div>
+        </div>
+        <div class="upload-card">
+          <label class="field-label" style="margin:0;">รูปถ่ายผู้สมัคร *</label>
+          <label class="upload-btn" for="photoFile">เลือกไฟล์</label>
+          <input id="photoFile" class="file-input-hidden" type="file" accept="image/*" required />
+          <div id="photoName" class="file-meta">ไม่ได้เลือกไฟล์ใด</div>
+        </div>
+        <div class="upload-card">
+          <label class="field-label" style="margin:0;">เอกสารเพิ่มเติม (ถ้ามี)</label>
+          <label class="upload-btn" for="extraDocFile">เลือกไฟล์</label>
+          <input id="extraDocFile" class="file-input-hidden" type="file" accept="image/*,.pdf" />
+          <div id="extraDocName" class="file-meta">ไม่ได้เลือกไฟล์ใด</div>
+        </div>
+      </div>
+      <div class="hint">แนะนำขนาดไฟล์ละไม่เกิน 3 MB</div>
+
+      <button id="submitBtn" class="btn-submit" type="submit">ส่งใบสมัครงาน</button>
+      <div id="statusBox" class="status" role="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwChNICAV_meJWpoRD9tDsILg4hiUamPtd2zEGYa7lej0taoJJ7k4ceORT0uId790c-Hg/exec";
+
+    const form = document.getElementById("jobForm");
+    const dobThaiInput = document.getElementById("dobThai");
+    const startDateThaiInput = document.getElementById("startDateThai");
+    const ageTextInput = document.getElementById("ageText");
+    const phoneInput = document.getElementById("phone");
+    const spousePhoneInput = document.getElementById("spousePhone");
+    const citizenInput = document.getElementById("citizenId");
+    const maritalSelect = document.getElementById("maritalStatus");
+    const spouseBox = document.getElementById("spouseBox");
+    const childrenCountInput = document.getElementById("childrenCount");
+    const childrenList = document.getElementById("childrenList");
+    const workHistoryList = document.getElementById("workHistoryList");
+    const addWorkBtn = document.getElementById("addWorkBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    function bindFileLabel(inputId, labelId, isMulti = false) {
+      const input = document.getElementById(inputId);
+      const label = document.getElementById(labelId);
+      input.addEventListener("change", () => {
+        if (!input.files.length) {
+          label.textContent = isMulti ? "ยังไม่ได้เลือกไฟล์ (รองรับหลายไฟล์)" : "ไม่ได้เลือกไฟล์ใด";
+          return;
+        }
+        label.textContent = Array.from(input.files).map((f) => f.name).join(", ");
+      });
+    }
+    bindFileLabel("idCardFile", "idCardName");
+    bindFileLabel("photoFile", "photoName");
+    bindFileLabel("extraDocFile", "extraDocName");
+    bindFileLabel("certDocsFile", "certDocsName", true);
+
+    function formatDateSlash(el) {
+      const digits = el.value.replace(/\D/g, "").slice(0, 8);
+      if (digits.length > 4) el.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      else if (digits.length > 2) el.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      else el.value = digits;
+    }
+
+    function calculateAgeFromThaiDate(str) {
+      const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+      if (!match) return "";
+      const day = Number(match[1]);
+      const month = Number(match[2]);
+      let year = Number(match[3]);
+      if (year > 2400) year -= 543;
+      const birth = new Date(year, month - 1, day);
+      if (Number.isNaN(birth.getTime())) return "";
+      const now = new Date();
+      let years = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth() - birth.getMonth();
+      let days = now.getDate() - birth.getDate();
+      if (days < 0) {
+        months -= 1;
+        days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      return years < 0 ? "" : `${years} ปี ${months} เดือน ${days} วัน`;
+    }
+
+    function formatPhone(el) {
+      const d = el.value.replace(/\D/g, "").slice(0, 10);
+      if (d.length > 6) el.value = `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+      else if (d.length > 3) el.value = `${d.slice(0, 3)}-${d.slice(3)}`;
+      else el.value = d;
+    }
+
+    function formatCitizenId(el) {
+      const d = el.value.replace(/\D/g, "").slice(0, 13);
+      const parts = [];
+      if (d.length > 0) parts.push(d.slice(0, 1));
+      if (d.length > 1) parts.push(d.slice(1, 5));
+      if (d.length > 5) parts.push(d.slice(5, 10));
+      if (d.length > 10) parts.push(d.slice(10, 12));
+      if (d.length > 12) parts.push(d.slice(12, 13));
+      el.value = parts.join("-");
+    }
+
+    document.querySelectorAll("#coreSkills input[type='checkbox']").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const panel = document.getElementById(cb.dataset.panel);
+        if (panel) panel.classList.toggle("show", cb.checked);
+      });
+    });
+
+    function toggleSpouseBox() {
+      const showSpouse = maritalSelect.value === "สมรส" || maritalSelect.value === "หย่าร้าง";
+      spouseBox.classList.toggle("show", showSpouse);
+      if (!showSpouse) {
+        document.getElementById("spouseName").value = "";
+        spousePhoneInput.value = "";
+        document.getElementById("spouseWork").value = "";
+      }
+    }
+
+    function renderChildrenRows() {
+      const count = Math.max(0, Math.min(10, Number(childrenCountInput.value) || 0));
+      const existing = Array.from(childrenList.querySelectorAll(".repeat-item")).map((row) => ({
+        gender: row.querySelector(".child-gender")?.value || "ชาย",
+        age: row.querySelector(".child-age")?.value || ""
+      }));
+      childrenList.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const prev = existing[i] || { gender: "ชาย", age: "" };
+        const div = document.createElement("div");
+        div.className = "repeat-item";
+        div.innerHTML = `
+          <div class="repeat-head"><span>บุตรลำดับที่ ${i + 1}</span></div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">เพศ</label>
+              <select class="child-gender">
+                <option value="ชาย" ${prev.gender === "ชาย" ? "selected" : ""}>ชาย</option>
+                <option value="หญิง" ${prev.gender === "หญิง" ? "selected" : ""}>หญิง</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">อายุ (ปี/เดือน)</label>
+              <input class="child-age" value="${prev.age}" placeholder="เช่น 5 ขวบ" />
+            </div>
+          </div>
+        `;
+        childrenList.appendChild(div);
+      }
+    }
+
+    function addWorkRow(defaultIndex) {
+      const idx = defaultIndex || workHistoryList.children.length + 1;
+      const div = document.createElement("div");
+      div.className = "repeat-item";
+      div.innerHTML = `
+        <div class="repeat-head">
+          <span class="work-order">สถานที่ทำงานลำดับที่ ${idx}</span>
+          ${workHistoryList.children.length > 0 ? '<button type="button" class="btn-remove">ลบ</button>' : ""}
+        </div>
+        <div class="grid-4">
+          <div>
+            <label class="field-label">ปี (พ.ศ.)</label>
+            <input class="work-year" placeholder="เช่น 2565-2568" />
+          </div>
+          <div>
+            <label class="field-label">ชื่อร้าน / บริษัท</label>
+            <input class="work-shop" placeholder="ชื่อสถานที่ทำงาน" />
+          </div>
+          <div>
+            <label class="field-label">อายุงาน</label>
+            <input class="work-tenure" placeholder="เช่น 2 ปี 6 เดือน" />
+          </div>
+          <div>
+            <label class="field-label">เงินเดือน</label>
+            <input class="work-salary" placeholder="เช่น 16,000" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">ตำแหน่งงาน</label>
+          <input class="work-role" placeholder="เช่น ช่างแอร์ประจำ / ช่างไฟ" />
+        </div>
+      `;
+      const removeBtn = div.querySelector(".btn-remove");
+      if (removeBtn) {
+        removeBtn.addEventListener("click", () => {
+          div.remove();
+          Array.from(workHistoryList.querySelectorAll(".work-order")).forEach((el, i) => {
+            el.textContent = `สถานที่ทำงานลำดับที่ ${i + 1}`;
+          });
+        });
+      }
+      workHistoryList.appendChild(div);
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = String(reader.result).split(",")[1] || "";
+          resolve({ name: file.name, mimeType: file.type, base64 });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    dobThaiInput.addEventListener("input", () => {
+      formatDateSlash(dobThaiInput);
+      ageTextInput.value = calculateAgeFromThaiDate(dobThaiInput.value);
+    });
+    startDateThaiInput.addEventListener("input", () => formatDateSlash(startDateThaiInput));
+    phoneInput.addEventListener("input", () => formatPhone(phoneInput));
+    spousePhoneInput.addEventListener("input", () => formatPhone(spousePhoneInput));
+    citizenInput.addEventListener("input", () => formatCitizenId(citizenInput));
+    maritalSelect.addEventListener("change", toggleSpouseBox);
+    childrenCountInput.addEventListener("input", renderChildrenRows);
+    addWorkBtn.addEventListener("click", () => addWorkRow());
+
+    toggleSpouseBox();
+    renderChildrenRows();
+    addWorkRow(1);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusBox.className = "status";
+      statusBox.textContent = "";
+
+      if (phoneInput.value.replace(/\D/g, "").length !== 10) {
+        statusBox.className = "status err";
+        statusBox.textContent = "กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก";
+        return;
+      }
+      if (citizenInput.value.replace(/\D/g, "").length !== 13) {
+        statusBox.className = "status err";
+        statusBox.textContent = "กรุณากรอกเลขบัตรประชาชนให้ครบ 13 หลัก";
+        return;
+      }
+
+      const certFiles = Array.from(document.getElementById("certDocsFile").files);
+      const singleFiles = [
+        document.getElementById("idCardFile").files[0],
+        document.getElementById("photoFile").files[0],
+        document.getElementById("extraDocFile").files[0]
+      ].filter(Boolean);
+      const allFiles = [...singleFiles, ...certFiles];
+
+      if (allFiles.some((f) => f.size > 3 * 1024 * 1024)) {
+        statusBox.className = "status err";
+        statusBox.textContent = "มีไฟล์แนบขนาดเกิน 3 MB กรุณาเลือกไฟล์ที่เล็กลง";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "กำลังส่งใบสมัครและแนบเอกสาร...";
+
+      try {
+        const [idCardData, photoData, extraDocData, certDocsData] = await Promise.all([
+          readFileAsBase64(document.getElementById("idCardFile").files[0]),
+          readFileAsBase64(document.getElementById("photoFile").files[0]),
+          readFileAsBase64(document.getElementById("extraDocFile").files[0]),
+          Promise.all(certFiles.map((f) => readFileAsBase64(f)))
+        ]);
+
+        const getChecked = (selector) =>
+          Array.from(document.querySelectorAll(`${selector} input:checked`)).map((el) => el.value).join(", ");
+
+        const childrenData = Array.from(childrenList.querySelectorAll(".repeat-item")).map((row, idx) => ({
+          order: idx + 1,
+          gender: row.querySelector(".child-gender").value,
+          age: row.querySelector(".child-age").value.trim()
+        }));
+
+        const workHistory = Array.from(workHistoryList.querySelectorAll(".repeat-item")).map((row, idx) => ({
+          order: idx + 1,
+          year: row.querySelector(".work-year").value.trim(),
+          shop: row.querySelector(".work-shop").value.trim(),
+          tenure: row.querySelector(".work-tenure").value.trim(),
+          salary: row.querySelector(".work-salary").value.trim(),
+          role: row.querySelector(".work-role").value.trim()
+        }));
+
+        const payload = {
+          position: document.getElementById("position").value,
+          fullName: document.getElementById("fullName").value.trim(),
+          nickname: document.getElementById("nickname").value.trim(),
+          dobThai: dobThaiInput.value.trim(),
+          ageText: ageTextInput.value.trim(),
+          citizenId: citizenInput.value.trim(),
+          phone: phoneInput.value.trim(),
+          lineId: document.getElementById("lineId").value.trim(),
+          address: document.getElementById("address").value.trim(),
+          coreSkills: getChecked("#coreSkills"),
+          airSkills: getChecked("#airSkills"),
+          electricSkills: getChecked("#electricSkills"),
+          networkSkills: getChecked("#networkSkills"),
+          cctvSkills: getChecked("#cctvSkills"),
+          experience: document.getElementById("experience").value,
+          tools: document.getElementById("tools").value,
+          educationLevel: document.getElementById("educationLevel").value,
+          schoolName: document.getElementById("schoolName").value.trim(),
+          major: document.getElementById("major").value.trim(),
+          certTypes: getChecked("#certTypes"),
+          govCert: document.getElementById("govCert").value.trim(),
+          workCerts: document.getElementById("workCerts").value.trim(),
+          workHistory,
+          maritalStatus: maritalSelect.value,
+          spouseName: document.getElementById("spouseName").value.trim(),
+          spousePhone: spousePhoneInput.value.trim(),
+          spouseWork: document.getElementById("spouseWork").value.trim(),
+          childrenCount: Number(childrenCountInput.value) || 0,
+          childrenData,
+          canDriveCar: document.getElementById("canDriveCar").checked ? "ขับได้" : "ขับไม่ได้",
+          carGear: document.getElementById("carGear").value,
+          carLicense: document.getElementById("carLicense").value,
+          hasCar: document.getElementById("hasCar").value,
+          canDriveMoto: document.getElementById("canDriveMoto").checked ? "ขับได้" : "ขับไม่ได้",
+          motoLicense: document.getElementById("motoLicense").value,
+          hasMoto: document.getElementById("hasMoto").value,
+          salary: document.getElementById("salary").value.trim(),
+          startDateThai: startDateThaiInput.value.trim(),
+          note: document.getElementById("note").value.trim(),
+          idCardFile: idCardData,
+          photoFile: photoData,
+          extraDocFile: extraDocData,
+          certDocsFiles: certDocsData
+        };
+
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        statusBox.className = "status ok";
+        statusBox.textContent = "ส่งใบสมัครและเอกสารเรียบร้อยแล้วครับ";
+        form.reset();
+        ageTextInput.value = "";
+        document.getElementById("idCardName").textContent = "ไม่ได้เลือกไฟล์ใด";
+        document.getElementById("photoName").textContent = "ไม่ได้เลือกไฟล์ใด";
+        document.getElementById("extraDocName").textContent = "ไม่ได้เลือกไฟล์ใด";
+        document.getElementById("certDocsName").textContent = "ยังไม่ได้เลือกไฟล์ (รองรับหลายไฟล์)";
+        document.querySelectorAll(".dynamic-panel").forEach((p) => p.classList.remove("show"));
+        workHistoryList.innerHTML = "";
+        addWorkRow(1);
+        renderChildrenRows();
+        toggleSpouseBox();
+      } catch (err) {
+        statusBox.className = "status err";
+        statusBox.textContent = "ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "ส่งใบสมัครงาน";
+      }
+    });
+  </script>
+</body>
+</html>
+โค้ด Google Apps Script ฝั่งรับข้อมูล (Code.gs)
+อัปเดตให้รองรับตัวเลือกย่อยของแต่ละงาน, ประเภทเอกสารรับรอง และไฟล์แนบหลายไฟล์ (certDocsFiles + extraDocFile) ครับ:
+
+JavaScript
+const FOLDER_ID = ''; // ใส่ Folder ID ใน Google Drive สำหรับเก็บไฟล์แนบ (ถ้าเว้นว่างจะเก็บที่ Root)
+
+function saveFileToDrive(fileObj, prefix, applicantName) {
+  if (!fileObj || !fileObj.base64) return '';
+  const folder = FOLDER_ID ? DriveApp.getFolderById(FOLDER_ID) : DriveApp.getRootFolder();
+  const bytes = Utilities.base64Decode(fileObj.base64);
+  const blob = Utilities.newBlob(bytes, fileObj.mimeType || 'application/octet-stream', `${prefix}_${applicantName}_${fileObj.name}`);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return file.getUrl();
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('รายการผู้สมัคร');
+  const data = JSON.parse(e.postData.contents);
+  const safeName = (data.fullName || 'applicant').replace(/[\\/:*?"<>|]/g, '_');
+
+  const idCardUrl = saveFileToDrive(data.idCardFile, 'บัตรประชาชน', safeName);
+  const photoUrl = saveFileToDrive(data.photoFile, 'รูปถ่าย', safeName);
+  const extraDocUrl = saveFileToDrive(data.extraDocFile, 'เอกสารเพิ่มเติม', safeName);
+  const certUrls = (data.certDocsFiles || [])
+    .map((f, i) => saveFileToDrive(f, `ใบรับรอง_${i + 1}`, safeName))
+    .filter(Boolean)
+    .join('\n');
+
+  const workText = (data.workHistory || [])
+    .map(w => `${w.order}. [${w.year}] ${w.shop} | ตำแหน่ง: ${w.role} | อายุงาน: ${w.tenure} | เงินเดือน: ${w.salary}`)
+    .join('\n');
+
+  const childrenText = (data.childrenData || [])
+    .map(c => `ลำดับ ${c.order}: ${c.gender} (${c.age || '-'})`)
+    .join(', ');
+
+  const isWidowed = data.maritalStatus === 'หม้าย';
+
+  sheet.appendRow([
+    new Date(),
+    data.position || '',
+    data.fullName || '',
+    data.nickname || '',
+    data.dobThai || '',
+    data.ageText || '',
+    data.citizenId || '',
+    data.phone || '',
+    data.lineId || '',
+    data.address || '',
+    data.coreSkills || '',
+    data.airSkills || '',
+    data.electricSkills || '',
+    data.networkSkills || '',
+    data.cctvSkills || '',
+    data.experience || '',
+    data.tools || '',
+    data.educationLevel || '',
+    data.schoolName || '',
+    data.major || '',
+    data.certTypes || '',
+    data.govCert || '',
+    data.workCerts || '',
+    workText,
+    data.maritalStatus || '',
+    isWidowed ? '' : (data.spouseName || ''),
+    isWidowed ? '' : (data.spousePhone || ''),
+    isWidowed ? '' : (data.spouseWork || ''),
+    data.childrenCount || 0,
+    childrenText,
+    data.canDriveCar || '',
+    data.carGear || '',
+    data.carLicense || '',
+    data.hasCar || '',
+    data.canDriveMoto || '',
+    data.motoLicense || '',
+    data.hasMoto || '',
+    data.salary || '',
+    data.startDateThai || '',
+    data.note || '',
+    idCardUrl,
+    photoUrl,
+    extraDocUrl,
+    certUrls,
+    'รอตรวจสอบ',
+    '',
+    ''
+  ]);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+อย่าลืมกด Deploy → Manage deployments → Edit → New version → Deploy ใน Apps Script หลังวางโค้ดใหม่ครับ
+
+เพิ่มระบบเกีรยด้วย
+
+เพิ่มช่อง ระบบเกียร์รถจักรยานยนต์ ให้เข้าคู่กับการ์ดรถยนต์แล้วครับ แก้ไข 3 จุดสั้น ๆ ตามนี้ได้เลย:
+
+1. แก้ในไฟล์ apply.html (ส่วนการ์ดรถจักรยานยนต์)
+แทนที่ <div class="vehicle-card"> ของรถจักรยานยนต์ด้วยโค้ดนี้:
+
+HTML
+<div class="vehicle-card">
+  <div class="vehicle-head">
+    <span class="panel-title">รถจักรยานยนต์</span>
+    <label class="check-item"><input type="checkbox" id="canDriveMoto" /> ขับรถจักรยานยนต์ได้</label>
+  </div>
+  <div>
+    <label class="field-label" for="motoGear">ระบบเกียร์ที่ขับได้</label>
+    <select id="motoGear">
+      <option value="ขับไม่ได้">ขับไม่ได้</option>
+      <option value="เกียร์ออโต้ (AT)">เกียร์ออโต้ (AT)</option>
+      <option value="เกียร์ธรรมดา / มีคลัตช์ (MT)">เกียร์ธรรมดา / มีคลัตช์ (MT)</option>
+      <option value="ได้ทั้งออโต้และธรรมดา">ได้ทั้งออโต้และธรรมดา</option>
+    </select>
+  </div>
+  <div>
+    <label class="field-label" for="motoLicense">ใบขับขี่รถจักรยานยนต์</label>
+    <select id="motoLicense">
+      <option value="ไม่มี">ไม่มี</option>
+      <option value="มี">มี</option>
+    </select>
+  </div>
+  <div>
+    <label class="field-label" for="hasMoto">มีรถจักรยานยนต์ส่วนตัวหรือไม่</label>
+    <select id="hasMoto">
+      <option value="ไม่มี">ไม่มี</option>
+      <option value="มี">มี</option>
+    </select>
+  </div>
+</div>
+2. แก้ในส่วน <script> ของ apply.html (ใน payload)
+เพิ่มบรรทัด motoGear ต่อจาก canDriveMoto:
+
+JavaScript
+canDriveMoto: document.getElementById("canDriveMoto").checked ? "ขับได้" : "ขับไม่ได้",
+motoGear: document.getElementById("motoGear").value,
+motoLicense: document.getElementById("motoLicense").value,
+hasMoto: document.getElementById("hasMoto").value,
+3. แก้ใน Google Apps Script (Code.gs)
+เพิ่ม data.motoGear || '', ต่อจาก data.canDriveMoto || '', ใน sheet.appendRow([...]):
+
+JavaScript
+data.canDriveMoto || '',
+data.motoGear || '',
+data.motoLicense || '',
+data.hasMoto || '',
+(และอย่าลืมแทรกคอลัมน์ "ระบบเกียร์รถจักรยานยนต์" ต่อจากคอลัมน์ "ขับรถจักรยานยนต์ได้" ในแท็บ รายการผู้สมัคร ของ Google Sheets แล้วกด Deploy → Manage deployments → Edit → New version → Deploy ใน Apps Script ครับ)
+
+แกไข้ด้วย ขอไฟล่เต็มที่แก้แล้ว
+
+ไฟล์ HTML ฉบับเต็มที่แก้ไขแล้วพร้อมใช้งานครับ
+
+ไอคอน HTML
+apply-v2
+ HTML 
+เพิ่มช่อง ระบบเกียร์ที่ขับได้ (motoGear) ในการ์ดรถจักรยานยนต์ครบทั้งหน้าฟอร์มและ payload ที่ส่งไป Apps Script แล้ว
+
+ไฟล์นี้รวมการแก้ไขทั้งหมดก่อนหน้าไว้ครบแล้ว (ทักษะงานย่อย, วันเกิด พ.ศ. + คำนวณอายุ, เบอร์โทร/เลขบัตรประชาชนมีขีด, ใบรับรอง + แนบหลายไฟล์, ประวัติการทำงานหลายแห่ง, สถานะหม้ายซ่อนคู่สมรส, การ์ดยานพาหนะ และปุ่มแนบเอกสาร)
+
+โค้ด Google Apps Script ฉบับเต็ม (Code.gs)
+(วางทับใน ส่วนขยาย → Apps Script ของชีต แล้วกด Deploy → Manage deployments → Edit → New version → Deploy)
+
+JavaScript
+const FOLDER_ID = ''; // ใส่ Folder ID ใน Google Drive สำหรับเก็บไฟล์แนบ (ถ้าเว้นว่างจะเก็บที่ Root)
+
+function saveFileToDrive(fileObj, prefix, applicantName) {
+  if (!fileObj || !fileObj.base64) return '';
+  const folder = FOLDER_ID ? DriveApp.getFolderById(FOLDER_ID) : DriveApp.getRootFolder();
+  const bytes = Utilities.base64Decode(fileObj.base64);
+  const blob = Utilities.newBlob(bytes, fileObj.mimeType || 'application/octet-stream', `${prefix}_${applicantName}_${fileObj.name}`);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return file.getUrl();
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('รายการผู้สมัคร');
+  const data = JSON.parse(e.postData.contents);
+  const safeName = (data.fullName || 'applicant').replace(/[\\/:*?"<>|]/g, '_');
+
+  const idCardUrl = saveFileToDrive(data.idCardFile, 'บัตรประชาชน', safeName);
+  const photoUrl = saveFileToDrive(data.photoFile, 'รูปถ่าย', safeName);
+  const extraDocUrl = saveFileToDrive(data.extraDocFile, 'เอกสารเพิ่มเติม', safeName);
+  const certUrls = (data.certDocsFiles || [])
+    .map((f, i) => saveFileToDrive(f, `ใบรับรอง_${i + 1}`, safeName))
+    .filter(Boolean)
+    .join('\n');
+
+  const workText = (data.workHistory || [])
+    .map(w => `${w.order}. [${w.year}] ${w.shop} | ตำแหน่ง: ${w.role} | อายุงาน: ${w.tenure} | เงินเดือน: ${w.salary}`)
+    .join('\n');
+
+  const childrenText = (data.childrenData || [])
+    .map(c => `ลำดับ ${c.order}: ${c.gender} (${c.age || '-'})`)
+    .join(', ');
+
+  const isWidowed = data.maritalStatus === 'หม้าย';
+
+  sheet.appendRow([
+    new Date(),
+    data.position || '',
+    data.fullName || '',
+    data.nickname || '',
+    data.dobThai || '',
+    data.ageText || '',
+    data.citizenId || '',
+    data.phone || '',
+    data.lineId || '',
+    data.address || '',
+    data.coreSkills || '',
+    data.airSkills || '',
+    data.electricSkills || '',
+    data.networkSkills || '',
+    data.cctvSkills || '',
+    data.experience || '',
+    data.tools || '',
+    data.educationLevel || '',
+    data.schoolName || '',
+    data.major || '',
+    data.certTypes || '',
+    data.govCert || '',
+    data.workCerts || '',
+    workText,
+    data.maritalStatus || '',
+    isWidowed ? '' : (data.spouseName || ''),
+    isWidowed ? '' : (data.spousePhone || ''),
+    isWidowed ? '' : (data.spouseWork || ''),
+    data.childrenCount || 0,
+    childrenText,
+    data.canDriveCar || '',
+    data.carGear || '',
+    data.carLicense || '',
+    data.hasCar || '',
+    data.canDriveMoto || '',
+    data.motoGear || '',
+    data.motoLicense || '',
+    data.hasMoto || '',
+    data.salary || '',
+    data.startDateThai || '',
+    data.note || '',
+    idCardUrl,
+    photoUrl,
+    extraDocUrl,
+    certUrls,
+    'รอตรวจสอบ',
+    '',
+    ''
+  ]);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+อย่าลืมแทรกคอลัมน์ "ระบบเกียร์รถจักรยานยนต์" ต่อจากคอลัมน์ "ขับรถจักรยานยนต์ได้" ในแท็บ รายการผู้สมัคร ของ Google Sheets เพื่อให้ข้อมูลลงตรงคอลัมน์ครับ
+
+แก้ข้อมูลใหม่
+
+ร้านเพื่อนแอร์ เซอร์วิส (นราธิวาส)
+
+ใบสมัครงานตำแหน่งช่าง /ผู้ช่วยช่าง
+
+
+
+เพิ่มเติม เมื่อกดส่งใบสมัครแล้ว ให้เด้งแจ้งเตือนว่า "ขอบคุณที่สนใจสมัครงาน ทางร้านจะติดต่อเรียกสมัภาณ์งานตามเบอร์โทรของผู้สมัครค่ะ"
+
+ไฟล์ HTML ฉบับอัปเดตพร้อมใช้งานแล้วครับ
+
+ไอคอน HTML
+apply-v3
+ HTML 
+สิ่งที่แก้ไขใน apply-v3.html
+หัวเว็บและแถบด้านบน: เปลี่ยนชื่อหัวข้อเป็น ใบสมัครงานตำแหน่งช่าง / ผู้ช่วยช่าง และชื่อร้านเป็น ร้านเพื่อนแอร์ เซอร์วิส (นราธิวาส) (รวมถึงชื่อแท็บเบราว์เซอร์ <title> ด้วย)
+
+ป๊อปอัปแจ้งเตือนหลังส่งใบสมัคร: เมื่อกดส่งสำเร็จจะเด้งหน้าต่างแจ้งเตือนกลางหน้าจอ (พร้อมปุ่มกด ตกลง) แสดงข้อความ:
+
+"ขอบคุณที่สนใจสมัครงาน ทางร้านจะติดต่อเรียกสัมภาษณ์งานตามเบอร์โทรของผู้สมัครค่ะ"
+
+(แก้คำสะกดจาก "สมัภาณ์งาน" เป็น "สัมภาษณ์งาน" ให้เรียบร้อยแล้ว ส่วนการเชื่อมต่อกับ Google Apps Script และ Google Sheets ยังใช้โค้ด Code.gs เดิมได้เลย ไม่ต้องแก้ฝั่งชีตครับ)
+
+ขอไฟล์ด้วย
+
+Your ZIP file is ready
+
+ไอคอน ZIP
+purong-job-application
+ ZIP 
+รวมทั้ง 2 ไฟล์ไว้ใน purong-job-application.zip เรียบร้อยแล้วครับ:
+
+index.html: หน้าเว็บฟอร์มใบสมัครงานฉบับล่าสุด (ชื่อหัวข้อ ใบสมัครงานตำแหน่งช่าง / ผู้ช่วยช่าง ของ ร้านเพื่อนแอร์ เซอร์วิส (นราธิวาส) พร้อมระบบเกียร์รถจักรยานยนต์และป๊อปอัปแจ้งเตือนหลังส่งใบสมัคร)
+
+Code.gs: โค้ด Google Apps Script ฝั่งรับข้อมูลและอัปโหลดไฟล์แนบเข้า Google Drive
+
+แตกไฟล์แล้วสามารถนำ index.html ไปเปิดทดสอบหรืออัปโหลดขึ้นโฮสติ้ง/Vercel และนำโค้ดใน Code.gs ไปวางทับใน Apps Script ของชีตได้เลยครับ (อย่าลืมกด Deploy → Manage deployments → Edit → New version → Deploy หลังวางโค้ดใหม่)
+
+ข้อผิดพลาด TypeError: Cannot read properties of undefined (reading 'postData') เกิดจากการกดปุ่ม เรียกใช้ (Run) ฟังก์ชัน doPost โดยตรงจากในหน้า Google Apps Script ครับ
+
+สาเหตุ
+ฟังก์ชัน doPost(e) จะทำงานได้ก็ต่อเมื่อมีข้อมูลถูกส่งมาผ่าน HTTP POST จากหน้าเว็บฟอร์ม (index.html) ซึ่งระบบจะสร้างตัวแปร e และ e.postData ให้อัตโนมัติ
+
+เมื่อกดปุ่ม Run ทดสอบเองในหน้าแก้ไขโค้ด ตัวแปร e จะเป็นค่าว่าง (undefined) ทำให้บรรทัดที่ 16 (e.postData.contents) อ่านค่าไม่ได้
+
+วิธีทดสอบที่ถูกต้อง
+กด บันทึก (Save) ในหน้า Apps Script
+
+กด การทำให้ใช้งานได้ (Deploy) → จัดการการทำให้ใช้งานได้ (Manage deployments) → กดรูปดินสอแก้ไข → เลือก เวอร์ชันใหม่ (New version) → กด ทำให้ใช้งานได้ (Deploy) (ตรวจสอบให้แน่ใจว่าสิทธิ์การเข้าถึงเป็น Anyone / ทุกคน)
+
+เปิดไฟล์ index.html ในเบราว์เซอร์ แล้วลองกรอกข้อมูลและกด ส่งใบสมัครงาน จากหน้าเว็บจริง จากนั้นค่อยกลับไปดูผลในแท็บ รายการผู้สมัคร ของ Google Sheets ครับ
+
+(หากต้องการกันไม่ให้ขึ้น Error กรณีเผลอกด Run เอง สามารถเพิ่มบรรทัดนี้ไว้บนสุดของฟังก์ชัน doPost(e) ได้ครับ)
+
+JavaScript
+if (!e || !e.postData || !e.postData.contents) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'error', message: 'ต้องเรียกใช้ผ่านการส่งฟอร์มหน้าเว็บเท่านั้น' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+วางใบสมัครที่ไหน กิ้บฮับได้ไม่
+
+วางได้ครับ และเป็นวิธีที่เหมาะมากถ้าอยากได้ลิงก์เว็บถาวรแบบไม่ต้องเสียค่าโฮสติ้ง โดยเฉพาะเมื่อคุณมี Workflow อยู่บน GitHub และ Vercel อยู่แล้ว
+
+วิธีที่แนะนำคือเอาไฟล์ index.html (จากในไฟล์ ZIP ที่สร้างไว้ก่อนหน้า) ไปวางไว้ที่ root ของ repository บน GitHub แล้วเปิดใช้งานผ่าน GitHub Pages (หรือเชื่อม repo เดิมเข้ากับ Vercel เพื่อให้ deploy อัตโนมัติทุกครั้งที่แก้โค้ด)
+
+1
+เตรียมไฟล์หน้าเว็บ
+จาก purong-job-application.zip
+แตกไฟล์ ZIP แล้วตรวจให้แน่ใจว่ามีไฟล์ index.html อยู่ชั้นนอกสุดของโฟลเดอร์ (ไม่ต้องใส่ Code.gs ในฝั่งเว็บถ้าไม่จำเป็น เพราะโค้ดนั้นอยู่ฝั่ง Google Apps Script)
+Verification: เปิดไฟล์ index.html ในเบราว์เซอร์แล้วเห็นหัวข้อ ใบสมัครงานตำแหน่งช่าง / ผู้ช่วยช่าง ของ ร้านเพื่อนแอร์ เซอร์วิส (นราธิวาส)
+
+2
+อัปโหลดขึ้น GitHub Repository
+วางไว้ที่ root
+สร้าง repository ใหม่ (หรือใช้ repo สำหรับงานสมัครงานโดยเฉพาะ) แล้วอัปโหลด/push index.html ขึ้น branch หลัก (main)
+Verification: เปิดหน้า repo บน GitHub แล้วเห็น index.html แสดงอยู่ที่ระดับ root
+
+3
+เปิดใช้งานลิงก์ผ่าน GitHub Pages หรือ Vercel
+เลือกอย่างใดอย่างหนึ่ง
+ถ้าใช้ GitHub Pages: เข้าไปที่แท็บ Settings → Pages ของ repo เลือก Source เป็น Deploy from a branch และเลือก branch main (/ (root)) แล้วกด Save ถ้าใช้ Vercel: นำเข้า repo นี้ใน Vercel แล้วกด Deploy (จะได้ลิงก์ https://... พร้อมอัปเดตอัตโนมัติเมื่อแก้ไฟล์)
+Verification: เปิดลิงก์ที่ได้ในมือถือหรือ Chrome แล้วลองกรอกข้อมูลทดสอบ 1 ครั้ง จากนั้นตรวจว่าแถวใหม่ขึ้นในแท็บ รายการผู้สมัคร ของ Google Sheets
+
+ข้อควรระวังเรื่องข้อมูลส่วนบุคคลและไฟล์แนบ
+ฟอร์มนี้เก็บข้อมูลที่อ่อนไหวสูง ทั้งเลขบัตรประชาชน 13 หลัก รูปถ่าย และไฟล์แนบ จึงควรใช้ repo แบบ Private (ถ้าใช้ GitHub Pages บนบัญชีฟรีบางแผนอาจจำกัดการ publish จาก private repo — หากต้องการความเป็นส่วนตัวให้ใช้ Vercel เชื่อมกับ private repo แทน)
+
+ฝั่ง Google Apps Script ใน Code.gs ตั้งค่า setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW) ไว้กับไฟล์ที่อัปโหลดเข้า Drive ดังนั้นใครที่มีลิงก์ไฟล์ในชีตจะเปิดดูได้ แนะนำให้จำกัดสิทธิ์การเข้าถึงไฟล์ Google Sheets เฉพาะผู้ดูแลร้านเท่านั้น
+
+https://drive.google.com/drive/u/0/folders/1SLRkXr6lcRny1KtKcqN2y9xsznEnvFex ใส่ตรงไหน โฟสเดอร์เก้บไฟล์
+
+นำเฉพาะ รหัสโฟลเดอร์ ที่อยู่หลังคำว่า /folders/ ในลิงก์ ไปวางใน บรรทัดที่ 1 ของไฟล์ Code.gs ในหน้า Google Apps Script ตรงตัวแปร FOLDER_ID ครับ
+
+JavaScript
+const FOLDER_ID = '1SLRkXr6lcRny1KtKcqN2y9xsznEnvFex';
+ขั้นตอนหลังวางรหัสแล้ว
+กด บันทึก (Save) ในหน้า Apps Script
+
+กด การทำให้ใช้งานได้ (Deploy) → จัดการการทำให้ใช้งานได้ (Manage deployments)
+
+กดรูปดินสอแก้ไข → ช่องเวอร์ชันเลือก เวอร์ชันใหม่ (New version) → กด ทำให้ใช้งานได้ (Deploy)
+
+(ไม่ต้องแก้ไฟล์ index.html ครับ ใช้ลิงก์เดิมส่งใบสมัครได้เลย ไฟล์แนบบัตรประชาชน รูปถ่าย และใบรับรองจะถูกบันทึกลงโฟลเดอร์นี้โดยอัตโนมัติ)
+
+ข้อผิดพลาด [github assistant] TypeError: Cannot read properties of undefined (reading 'forEach') ไม่ได้มาจากโค้ด Code.gs ที่เขียนไว้เองครับ แต่มาจาก ปลั๊กอิน/ส่วนขยายหรือสคริปต์ตัวช่วยของ GitHub Assistant (เช่น Chrome Extension หรือสคริปต์ฝั่งเบราว์เซอร์ที่ฝังตัวอยู่ในหน้า Apps Script / หน้าเว็บ) ที่พยายามเรียก .forEach() บนค่าที่ยังเป็น undefined   
+image_3b5c19.png
+
+วิธีแก้และตรวจสอบเร็วที่สุด
+1
+ทดสอบในหน้าต่าง Incognito / ปิด Extension ชั่วคราว
+ตัดตัวแทรกภายนอก
+เปิดหน้า Google Apps Script หรือหน้าเว็บใบสมัครงานในหน้าต่าง Incognito / Private (หรือปิด Extension ที่เกี่ยวกับ GitHub Assistant / AI assistant บนเบราว์เซอร์ชั่วคราว)
+Verification: ข้อความ Error ที่มีคำว่า [github assistant] หายไปจากบันทึกการดำเนินการ
+
+2
+ยืนยันว่าไม่ได้เรียก .forEach() บนค่าว่างใน Code.gs
+ตรวจสอบโค้ดฝั่ง Apps Script
+ใน Code.gs ของระบบใบสมัครงาน ใช้ .map() กับ (data.certDocsFiles || []), (data.workHistory || []) และ (data.childrenData || []) อยู่แล้ว ไม่ได้ใช้ .forEach() โดยตรง ให้ตรวจว่าไม่มีโค้ดอื่นแทรกในโปรเจกต์ Apps Script
+Verification: กดบันทึก (Save) และ Deploy เวอร์ชันใหม่ได้ตามปกติโดยไม่ติด Error ในไฟล์ .gs
+
+3
+เช็กว่าไม่ได้มีสคริปต์ซ้ำตอนกดส่งฟอร์ม
+ตรวจฝั่งหน้าเว็บ
+หาก Error นี้เด้งตอนกดส่งจากหน้าเว็บ ให้เปิด DevTools (F12) → แท็บ Console ดูว่าไฟล์ต้นทางชี้ไปที่ Extension ตัวไหน แล้วปิด/อัปเดต Extension นั้น
+Verification: กดส่งใบสมัครงาน 1 ครั้ง แล้วแถวใหม่ขึ้นในแท็บ รายการผู้สมัคร ของ Google Sheets พร้อมไฟล์แนบในโฟลเดอร์ Drive
+
+กดส่งไม่ได้
+
+จากภาพที่ส่งมา สาเหตุที่กด ส่งใบสมัครงาน ไม่ได้เกิดจากช่องบังคับกรอก (*) ยังไม่ครบ โดยเฉพาะในส่วน 9. แนบเอกสารประกอบ ที่ยังขึ้นว่า "ไม่ได้เลือกไฟล์ใด" ทั้งช่อง บัตรประชาชน * และ รูปถ่ายผู้สมัคร * (เบราว์เซอร์จะบล็อกการส่งฟอร์มอัตโนมัติเมื่อมีช่อง required ที่ว่างอยู่ โดยมักจะเลื่อนกลับไปที่ช่องแรกที่ยังว่าง)   
+image_3b547a.png
+
+วิธีแก้ทันที (ทำตามลำดับ)
+1
+แนบไฟล์ในช่องที่มีเครื่องหมาย * ให้ครบ
+บังคับใน HTML
+กดปุ่ม เลือกไฟล์ ในช่อง บัตรประชาชน * และ รูปถ่ายผู้สมัคร * ให้ครบก่อน แล้วค่อยกด ส่งใบสมัครงาน (ส่วน เอกสารเพิ่มเติม ไม่บังคับ)
+Verification: ข้อความใต้ปุ่มทั้ง 2 ช่องบังคับเปลี่ยนจาก "ไม่ได้เลือกไฟล์ใด" เป็นชื่อไฟล์ที่เลือก
+
+2
+ตรวจช่อง * ที่อาจตกหล่นหรือกรอกไม่ครบเงื่อนไข
+เช็กช่องบังคับด้านบน
+เลื่อนดูช่องที่ติด required ในฟอร์ม ได้แก่ ตำแหน่งที่สมัคร, ชื่อ-นามสกุล, วันเกิด พ.ศ. (วว/ดด/พศ ครบ 10 ตัวอักษร), เลขบัตรประชาชน (ครบ 13 หลัก), เบอร์โทรศัพท์ (ครบ 10 หลัก), ที่อยู่ปัจจุบัน และสถานะครอบครัว
+Verification: กดปุ่มส่งแล้วปุ่มเปลี่ยนเป็น "กำลังส่งใบสมัครและแนบเอกสาร..." แทนที่จะนิ่งอยู่เฉย ๆ
+
+3
+ถ้ากดแล้วไม่ไปต่อ ให้เช็กขนาดไฟล์หรือเปิด Console
+ตรวจขนาดไฟล์และเบราว์เซอร์
+ตรวจว่าไฟล์ที่แนบแต่ละไฟล์ไม่เกิน 3 MB และถ้าเปิดผ่านบางแอป/ตัวดูไฟล์ในมือถือที่บล็อก JavaScript ให้ลองเปิดใน Chrome / Safari แล้วกด F12 (หรือ Inspect) → แท็บ Console ดูข้อความแดง
+Verification: เมื่อส่งสำเร็จจะเด้งป๊อปอัป "ขอบคุณที่สนใจสมัครงาน ทางร้านจะติดต่อเรียกสัมภาษณ์งานตามเบอร์โทรของผู้สมัครค่ะ"
+
+กรณีอยากให้กดส่งได้แม้ยังไม่มีไฟล์แนบตอนทดสอบ
+ถ้าต้องการทดสอบส่งฟอร์มโดยยังไม่แนบบัตรประชาชนหรือรูปถ่าย ให้ลบคำว่า required ออกจาก <input id="idCardFile" ...> และ <input id="photoFile" ...> ในไฟล์ index.html ชั่วคราว แล้วค่อยใส่กลับก่อนเปิดรับสมัครจริงครับ
+
+ให้เด้งไปหน้าเริ่มต้น
+
+อัปเดตไฟล์ index.html ให้เด้งกลับไปด้านบนสุด (หน้าเริ่มต้น) เรียบร้อยแล้วครับ
+
+ไอคอน HTML
+index
+ HTML 
+สิ่งที่แก้ไข
+เมื่อผู้สมัครกดส่งใบสมัครสำเร็จแล้วกดปุ่ม ตกลง (หรือคลิกพื้นที่ด้านนอกเพื่อปิดหน้าต่างแจ้งเตือน):
+
+ปิดหน้าต่างแจ้งเตือนและซ่อนแถบข้อความสีเขียวด้านล่าง
+
+เลื่อนหน้าจอกลับขึ้นไปที่ ด้านบนสุดของใบสมัคร (window.scrollTo({ top: 0, behavior: "smooth" })) เพื่อเริ่มกรอกใหม่ได้ทันที
+
+(หากต้องการแก้เฉพาะส่วนในไฟล์เดิม สามารถนำโค้ดนี้ไปแทนที่ส่วน successModal ท้ายไฟล์ index.html ได้เลยครับ)
+
+JavaScript
+const successModal = document.getElementById("successModal");
+function resetToStart() {
+  successModal.classList.remove("show");
+  statusBox.className = "status";
+  statusBox.textContent = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.getElementById("closeModalBtn").addEventListener("click", resetToStart);
+successModal.addEventListener("click", (e) => {
+  if (e.target === successModal) resetToStart();
+});
+กดแล้ว ไม่ีมข้อมูลในชีต
+
+ตรวจสอบไฟล์ชีต ใบสมัครงานช่างแอร์(เพื่อนแอร์ เซอร์วิส) ในแท็บ รายการผู้สมัคร แล้ว ยังไม่มีแถวข้อมูลผู้สมัครถูกบันทึกลงมาเลย (มีเฉพาะหัวตาราง A1:T1) สาเหตุหลักคือหน้าเว็บใช้ mode: "no-cors" จึงมองไม่เห็นว่าฝั่ง Google Apps Script ทำงานสำเร็จหรือพังกลางทาง ทำให้ป๊อปอัปแจ้งเตือนยังเด้งได้แม้ข้อมูลไม่เข้าชีต
+
+สาเหตุที่พบบ่อยและวิธีแก้ตามลำดับ
+1
+รี-Deploy Apps Script เป็น New version และตรวจสิทธิ์
+สำคัญที่สุด
+เปิดหน้า Apps Script ของชีตนี้ แล้วไปที่ การทำให้ใช้งานได้ (Deploy) → จัดการการทำให้ใช้งานได้ (Manage deployments) กดดินสอแก้ไข เลือก เวอร์ชันใหม่ (New version) ตั้ง Who has access เป็น Anyone แล้วกด Deploy
+Verification: URL ที่ได้ยังลงท้ายด้วย /exec และตรงกับ SCRIPT_URL ใน index.html
+
+2
+ให้สิทธิ์เข้าถึง Google Drive กับสคริปต์
+เช็กสิทธิ์ DriveApp
+โค้ด Code.gs มีการเรียก DriveApp เพื่ออัปโหลดบัตรประชาชน รูปถ่าย และใบรับรองลงโฟลเดอร์ หากยังไม่เคยอนุญาตสิทธิ์หรือเปลี่ยน FOLDER_ID แล้วบัญชีสคริปต์ไม่มีสิทธิ์เขียนโฟลเดอร์นั้น doPost จะเออร์เรอร์เงียบ ๆ
+Verification: ลองกด Executions (การดำเนินการ) ทางซ้ายของหน้า Apps Script แล้วดูว่ามีรายการล่าสุดขึ้นเป็น Failed หรือไม่
+
+3
+ทดสอบส่งด้วยรูปขนาดเล็ก (ไม่เกิน ~500 KB - 1 MB)
+ลดขนาดไฟล์ทดสอบ
+การส่งไฟล์หลายไฟล์แบบ Base64 พร้อมกันในคำขอเดียวอาจทำให้ Apps Script ช้าหรือเกินขีดจำกัด โดยเฉพาะตอนแนบหลายไฟล์ในช่องใบรับรอง
+Verification: รีเฟรชชีตแล้วเห็นแถวใหม่เพิ่มต่อจากแถวที่ 1 ในแท็บ รายการผู้สมัคร
+
+4
+ยืนยันชื่อแท็บในชีตตรงกับ Code.gs
+ตรวจชื่อแท็บ
+ใน Code.gs ระบุ getSheetByName('รายการผู้สมัคร') ซึ่งตรงกับชื่อแท็บปัจจุบันของไฟล์ชีตนี้แล้ว แต่หากมีการเปลี่ยนชื่อหรือย้ายไฟล์ชีตคนละตัวกับที่ผูกสคริปต์ไว้ ข้อมูลจะไม่ลงชีตนี้
+Verification: เปิดชีตจากเมนู ส่วนขยาย → Apps Script ของไฟล์นี้โดยตรง (ไม่ใช่เปิดสคริปต์แยกไฟล์)
+
+วิธีเช็กจุดพังแบบไม่เดา
+ในหน้า Apps Script เปิดเมนู Executions ด้านซ้าย แล้วกดส่งฟอร์มจาก index.html อีก 1 ครั้ง เพื่อดูข้อความ Error จริง (เช่น Exception: Cannot find method หรือสิทธิ์โฟลเดอร์)
+
+ถ้าใน Executions ไม่ขึ้นรายการใหม่เลย แสดงว่าคำขอไปไม่ถึงสคริปต์ (ให้ตรวจ SCRIPT_URL ใน index.html หรือการตั้งค่า Anyone ของ Web app)
+
+ถ้ายังหาจุดไม่เจอ เลือกอาการที่เห็นใน Apps Script:
+
+Executions ไม่ขึ้นรายการ
+
+Executions ขึ้น Failed
+
+ขอโหมดดูผลตอบกลับจริง
+
+
+
+
+
+
+Gemini เป็น AI และอาจทำผิดพลาดได้
+
+กำลังเชื่อมต่อกับGoogle Drive
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -959,12 +4327,18 @@
     });
 
     const successModal = document.getElementById("successModal");
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
+    function resetToStart() {
       successModal.classList.remove("show");
-    });
+      statusBox.className = "status";
+      statusBox.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.getElementById("closeModalBtn").addEventListener("click", resetToStart);
     successModal.addEventListener("click", (e) => {
-      if (e.target === successModal) successModal.classList.remove("show");
+      if (e.target === successModal) resetToStart();
     });
   </script>
 </body>
 </html>
+index.html
+กำลังแสดง index.html
